@@ -1,0 +1,9 @@
+DOCDESIGN 5.3.3 – WINDOWS NATIVE SOURCE BUILDKIT
+
+1. ZIP vollständig in einen neuen Ordner entpacken.
+2. Auf Windows 10/11 x64 mit installiertem .NET SDK 10.0.404 `Build_Docdesign.cmd` starten.
+3. Der fertige portable Ordner heißt `Fertig_Docdesign_5.3.3`.
+4. Den gesamten Ordner auf den Zielrechner kopieren, nicht nur `Docdesign.exe`.
+5. Projekte bleiben zunächst im bisherigen 1/2/4-Legacy-Layout. Der automatische Seitenfluss wird nur aktiv, wenn der Layoutmodus bewusst umgestellt wird.
+
+Details: RELEASE_NOTES_5.3.3.md

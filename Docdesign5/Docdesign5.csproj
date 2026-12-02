@@ -1,0 +1,55 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <UseWPF>false</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationIcon>Docdesign.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyName>Docdesign</AssemblyName>
+    <RootNamespace>Docdesign5</RootNamespace>
+    <Version>5.3.4</Version>
+    <VersionPrefix>5.3.4</VersionPrefix>
+    <AssemblyVersion>5.3.4.0</AssemblyVersion>
+    <FileVersion>5.3.4.0</FileVersion>
+    <InformationalVersion>5.3.4</InformationalVersion>
+    <Authors>gbd / Docdesign</Authors>
+    <Company>gbd</Company>
+    <Product>Docdesign 5.3.4</Product>
+    <PublishSingleFile>false</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4314.35" />
+  </ItemGroup>
+  <!--
+    The WebView2 package currently contributes both WinForms and WPF control
+    references through its buildTransitive targets. This is a WinForms-only
+    application, so remove only the unused WPF assembly before reference
+    resolution. This avoids the net5.0 WPF WindowsBase conflict without any
+    explicit assembly path or copied legacy DLL.
+  -->
+  <Target Name="RemoveUnusedWebView2ControlReferences" BeforeTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <Reference Remove="@(Reference->WithMetadataValue('FileName', 'Microsoft.Web.WebView2.WinForms'))"
+                 Condition="'$(UseWindowsForms)' != 'true'" />
+      <Reference Remove="@(Reference->WithMetadataValue('FileName', 'Microsoft.Web.WebView2.Wpf'))"
+                 Condition="'$(UseWPF)' != 'true'" />
+    </ItemGroup>
+  </Target>
+  <ItemGroup>
+    <Content Include="ui\**\*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+    <Content Include="runtime\**\*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+    <None Include="Docdesign.ico" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,21 @@
+DOCDESIGN 5.0.5 - NATIVE HOST / VIEWER CORE CONTROL
+Date: 17 November 2026
+Basis: published Docdesign 5.0.4 BuildKit
+
+Byte-identical stable native host and PDF viewer files:
+8f187330cd6cba15ec46b82c153e706cf247286aeb1c94107439cd85ab4b1296  Docdesign5/Program.cs
+ad1c20e28ae965e629fd6710b7cb491f3eb5b5fb7002616ed82f82ea0132bc51  Docdesign5/MainForm.cs
+343b4166b06716a55a8f87175b83223cb1a9ab701eb8a96b2577509d47fbaf4a  Docdesign5/ui/pdf.min.mjs
+dbcae78a691b3c501508f74b774c6066a57a14a76cefdc9e25ad86b651bb75d5  Docdesign5/ui/pdf.worker.min.mjs
+2519b57fe4f31cd73e39f877b81cd88ef7f1fd01ad1eeb6d754a58d105507555  Docdesign5/ui/annotation_viewer.mjs
+0f9a5cad07941f0826586c94e089d89b918c46e5c17cf2d5a3c6f666e3bc694f  Docdesign5/ui/pdf-lib.min.js
+760aa27dfce004f723452d9dc567a1ae1e9d2180fd9e5574737737b210d3a506  Docdesign5/app.manifest
+
+Intentionally changed only for requested 5.0.5 scope/version:
+a3eba0da4943bbf783c7e45789b89d534288277d860cea62d2ea73ee2cb99f6c  Docdesign5/ui/source_navigation.mjs
+9f6c467f5c45e955c1282d75f4a2b9376e65d196b62757ff9a3ea8452016ba2f  Docdesign5/ui/browser_compiler.js
+0d0124679e2c8e4b60a5eae366b6023a58fb098458c650edf06b51216ef160bb  Docdesign5/ui/app.js
+1e8735848a4b9b7d36e2e57fc3fff2a1571879341458ce70ff1db56ad0eefcc2  Docdesign5/ui/index.html
+560a1fa17cd337827e0cca608a06749746f389d80f5a9a14c0ec4fa3f4d70c28  Docdesign5/ui/styles.css
+c90a4b7c8520bc40d9225a1dc29e628b89e4198ecdbf0cfd544f28999a9937e2  Docdesign5/ui/bridge.js
+5661c11f429ac6b31c4011bd4350934cc5acce4c66d8dd2eb35dd80d1b4730c5  Docdesign5/Docdesign5.csproj

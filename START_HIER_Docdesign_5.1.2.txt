@@ -1,0 +1,22 @@
+DOCDESIGN 5.1.2 – BUILD UND START
+=================================
+
+1. Dieses BuildKit vollständig entpacken.
+2. Build_Docdesign.cmd doppelklicken.
+3. Nach erfolgreichem Build liegt die komplette portable Anwendung direkt hier:
+
+   Fertig_Docdesign_5.1.2\
+   ├── Docdesign.exe
+   ├── ui\
+   ├── *.dll
+   └── alle weiteren benötigten Runtime-Dateien
+
+4. Docdesign über folgende Datei starten:
+
+   Fertig_Docdesign_5.1.2\Docdesign.exe
+
+WICHTIG:
+- Den gesamten Ordner Fertig_Docdesign_5.1.2 zusammenhalten bzw. kopieren.
+- Nicht nur Docdesign.exe einzeln herauskopieren.
+- Visual Studio oder Visual Studio Code müssen nicht geöffnet werden.
+- Zum Bauen ist das .NET SDK 10.0.404 x64 erforderlich.

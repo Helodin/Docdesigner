@@ -1,0 +1,22 @@
+DOCDESIGN 5.0.4 - NATIVE HOST / VIEWER CORE CONTROL
+Date: 17 November 2026
+
+Unchanged stable native host and PDF viewer files (same source hashes as the 5.0.3 basis where previously recorded):
+8f187330cd6cba15ec46b82c153e706cf247286aeb1c94107439cd85ab4b1296  Docdesign5/Program.cs
+ad1c20e28ae965e629fd6710b7cb491f3eb5b5fb7002616ed82f82ea0132bc51  Docdesign5/MainForm.cs
+343b4166b06716a55a8f87175b83223cb1a9ab701eb8a96b2577509d47fbaf4a  Docdesign5/ui/pdf.min.mjs
+dbcae78a691b3c501508f74b774c6066a57a14a76cefdc9e25ad86b651bb75d5  Docdesign5/ui/pdf.worker.min.mjs
+2519b57fe4f31cd73e39f877b81cd88ef7f1fd01ad1eeb6d754a58d105507555  Docdesign5/ui/annotation_viewer.mjs
+0f9a5cad07941f0826586c94e089d89b918c46e5c17cf2d5a3c6f666e3bc694f  Docdesign5/ui/pdf-lib.min.js
+760aa27dfce004f723452d9dc567a1ae1e9d2180fd9e5574737737b210d3a506  Docdesign5/app.manifest
+
+Intentionally changed integration files for the requested scope:
+ea7c88cb39485048a3d453d0e9532d521aa864b135588ecff1adf106cd48032e  Docdesign5/Services/ProjectService.cs
+60feb08fa585e3cc706e2d1a3de63e739719e8ce5c79afc4e325ec37dbc69f05  Docdesign5/Services/WordConversionService.cs
+a169cfdc3ef1c3ca30ad6ee3c2a778ee1f2ddba159004a59507a658bb8fea7fe  Docdesign5/Services/NativeHostService.cs
+e2a0b55246ea0b34bd3c851a835fd50b37734e22b32e2bbc0eb005c29f5d4702  Docdesign5/ui/bridge.js
+40ffd927e8cb624e6c18ba137c36dee9ab9707e6edd5c6d0bb730f902ab66699  Docdesign5/ui/browser_compiler.js
+ae615dec9ca11bddf47eff44c79cdb130d9cd6f7e43098323baca8a5f389f236  Docdesign5/ui/index.html
+c07889a75c3f1e6d5fac6e17b369c6b63d0f46dbc987eff03af8d66113c19db2  Docdesign5/Docdesign5.csproj
+
+Note: styles.css and app.js are also intentionally changed for the Recent Projects UI. Regenerate SHA256SUMS.txt after any further source edit.

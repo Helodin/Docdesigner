@@ -1,0 +1,20 @@
+Docdesign 5.3.4 Native Windows Source BuildKit
+Target: Windows 10/11 x64
+Framework: .NET 10 WinForms (SDK 10.0.404), self-contained publish
+UI host: Microsoft Edge WebView2
+Backend: in-process .NET host messaging
+HTTP server: none
+PowerShell backend: none
+Administrator rights: not requested (asInvoker)
+Preview: normal full compile every click; native PDF.js/WebView2 range stream; continuous lazy scrolling by default
+Word: Microsoft Word COM ExportAsFixedFormat, persistent cache
+Build status: source complete; Windows publish blocked in current Linux environment because .NET SDK/NuGet binaries are unavailable (HTTP 403)
+LaTeX: local offline pdflatex/lualatex adapter; package support is established by the target-machine runtime profile test
+
+Page layout: automatic two-dimensional flow with legacy 1/2/4 compatibility
+Project migration: existing projects remain legacy unless layoutMode is explicitly changed
+
+Bugfix 5.3.4: reserved heading/title/comment height before percentage and remaining-height layout
+Chapter branches: hierarchical activation with preserved child states
+Object comments: optional persistent multiline preface, excluded from format brush
+New text-object default title: Text

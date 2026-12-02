@@ -1,0 +1,34 @@
+Docdesign uses pdf-lib (MIT License):
+https://pdf-lib.js.org/
+Copyright (c) 2019 Andrew Dillon
+
+MIT License
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+The application also uses Microsoft Edge, Windows PowerShell, System.Drawing and Microsoft Word through components already installed on the user's computer; these are not redistributed in this package.
+
+
+The gbd logos and corporate design assets included in Docdesign were supplied by the user for this internal application. They remain subject to the rights and corporate design rules of gbd and their respective creators.
+
+
+distlib Windows launcher – Python Software Foundation License / BSD-style terms
+https://github.com/pypa/distlib
+Docdesign.exe uses distlib's standard precompiled 64-bit Windows GUI launcher with an appended Docdesign PowerShell shebang and ZIP payload. This replaces the former hand-built launcher.
+
+
+PDF.js – Apache License 2.0 – https://github.com/mozilla/pdf.js
+Docdesign bundles pdf.min.mjs and pdf.worker.min.mjs for the integrated, app-owned PDF preview and persistent annotation overlay.
+
+
+Microsoft Edge WebView2 SDK
+Package: Microsoft.Web.WebView2
+Copyright Microsoft Corporation.
+Distributed under the package license provided by Microsoft/NuGet.
+
+.NET 10 Runtime
+Copyright .NET Foundation and contributors.
+The self-contained publish includes runtime files under their applicable Microsoft/.NET licenses.

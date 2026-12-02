@@ -1,0 +1,732 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' file: data:; connect-src 'self' https://preview.docdesign.local; worker-src 'self' blob:; frame-src 'self'; object-src 'none'">
+  <title>Docdesign 5.3.4</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="onenote_import.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <img class="brand-mark" src="assets/docdesign-icon-64.png" alt="gbd docs">
+      <div>
+        <div class="brand-title-row"><h1>Docdesign</h1><button id="helpBtn" class="help-button" type="button" title="Hilfe / Dokumentation öffnen" aria-label="Hilfe / Dokumentation">?</button></div>
+        <span>Version 5.3.4 · native Windows-App · .NET 10 + WebView2</span>
+      </div>
+    </div>
+    <div class="compact-project-summary" id="compactProjectSummary" title="Projektdetails aufklappen">
+      <strong id="compactProjectTitle">Kein Projekt</strong>
+      <span id="compactProjectMeta">—</span>
+      <span id="compactFolderName">—</span>
+    </div>
+    <div class="header-actions">
+      <button id="toggleProjectInfoBtn" class="btn secondary">Projektinfo</button>
+      <button id="selectProjectFolderHeaderBtn" class="btn secondary">Projektordner …</button>
+      <button id="projectDataHeaderBtn" class="btn secondary">Deckblatt / Projektdaten</button>
+      <button id="rescanBtn" class="btn secondary" title="Quellenordner neu einlesen">↻</button>
+      <button id="revisionBtn" class="btn secondary">Revision <span id="revisionBadge">0 · Arbeitsstand</span></button>
+      <button id="detailsToggle" class="btn secondary">Einstellungen</button>
+      <button id="saveBtn" class="btn secondary" title="Projekt speichern">Speichern</button>
+      <button id="previewBtn" class="btn secondary accent" title="Vorschau aktualisieren (F5)">Vorschau (F5)</button>
+      <button id="buildBtn" class="btn primary">PDF erstellen</button>
+    </div>
+  </header>
+
+  <section id="projectInfoPanel" class="project-info-container hidden">
+  <section class="source-strip">
+    <img class="gbd-wordmark" src="assets/gbd-docs-flat-branding.png" alt="gbd docs">
+    <label>Quellen-/Projektordner</label>
+    <input id="projectFolderInput" type="text" placeholder="C:\Projekte\Mein Projekt" spellcheck="false">
+    <button id="openProjectFolderBtn" class="btn secondary">Projektordner öffnen</button>
+    <button id="applyProjectFolderBtn" class="btn secondary">Pfad übernehmen</button>
+    <button id="selectProjectFolderBtn" class="btn primary">Ordner auswählen …</button>
+  </section>
+
+  <section class="project-strip">
+    <label class="grow">Berichtstitel<input id="projectTitle" type="text" placeholder="Statische Berechnung"></label>
+    <label>Projektnr.<input id="projectNumber" type="text"></label>
+    <label>Bearbeitung<input id="projectAuthor" type="text"></label>
+    <label>Datum<input id="projectDate" type="text"></label>
+    <button id="projectDataBtn" class="btn primary">Deckblatt / Projektdaten …</button>
+  </section>
+  <section class="recent-projects-panel" aria-labelledby="recentProjectsHeading">
+    <div class="recent-projects-heading">
+      <div><h2 id="recentProjectsHeading">Zuletzt bearbeitete Projekte</h2><span id="projectLibraryRootLabel">Kein Projekt-Stammverzeichnis gewählt</span></div>
+      <div class="recent-project-actions">
+        <button id="selectProjectLibraryRootBtn" class="btn small secondary" type="button">Stammverzeichnis …</button>
+        <button id="scanProjectLibraryBtn" class="btn small secondary" type="button">Projekte finden</button>
+      </div>
+    </div>
+    <div id="recentProjectsList" class="recent-projects-list"><div class="recent-project-empty">Projektliste wird geladen …</div></div>
+  </section>
+  </section>
+
+  <section id="detailsPanel" class="details-panel hidden">
+    <div class="settings-section project-settings">
+      <h3>Ausgabe & Seitenidentität</h3>
+      <div class="settings-grid">
+        <label>Ausgabedatei<input id="outputFilename" type="text" placeholder="Statischer_Bericht.pdf"></label>
+        <label>TOC-Tiefe<input id="outputTocDepth" type="number" min="1" max="10"></label>
+        <label class="check"><input id="outputToc" type="checkbox"> Inhaltsverzeichnis</label>
+        <label class="check"><input id="outputRevisionOverview" type="checkbox"> Revisionsübersicht</label>
+        <label class="check"><input id="outputBookmarks" type="checkbox"> PDF-Lesezeichen</label>
+        <label class="check"><input id="outputPageNumbers" type="checkbox"> Seitenzahlen</label>
+        <label class="check"><input id="outputCountCoverPage" type="checkbox"> Deckblatt als Seite 1 zählen</label>
+        <label class="check"><input id="outputShowCoverPageNumber" type="checkbox"> Seitenzahl auf Deckblatt anzeigen</label>
+        <label class="check"><input id="headerFooterEnabled" type="checkbox"> Kopf-/Fußzeile</label>
+        <label>Position<select id="headerFooterPosition"><option value="footer">Fußzeile</option><option value="header">Kopfzeile</option></select></label>
+        <label class="check"><input id="headerShowDocument" type="checkbox"> Dokumentenname</label>
+        <label class="check"><input id="headerShowProject" type="checkbox"> Projektbezeichnung</label>
+        <label class="check"><input id="headerShowDate" type="checkbox"> Datum</label>
+      </div>
+      <div class="page-numbering-settings">
+        <h4>Sichtbare Seitennummerierung</h4>
+        <div class="settings-grid page-numbering-grid">
+          <label>Modus<select id="globalPageNumberingMode"><option value="continuous">Fortlaufend</option><option value="chapter">Kapitelweise</option></select></label>
+          <label>Startwert<input id="globalPageNumberingStart" type="number" min="1" max="999999" step="1"></label>
+          <label>Präfix<input id="globalPageNumberingPrefix" type="text" placeholder="z. B. RevB-"></label>
+          <label>Suffix<input id="globalPageNumberingSuffix" type="text" placeholder="z. B. A"></label>
+          <label>Trennzeichen<input id="globalPageNumberingSeparator" type="text" maxlength="12" placeholder="-"></label>
+          <label>Format (optional)<input id="globalPageNumberingFormat" type="text" placeholder="{Präfix}{Kapitel}{Trennzeichen}{Seite}{Suffix}"></label>
+        </div>
+        <div id="globalPageNumberingPreview" class="page-numbering-preview">Vorschau: 1</div>
+        <div class="hint compact">Platzhalter: <code>{SeiteSichtbar}</code>, <code>{SeitePhysisch}</code>, <code>{SeitenGesamtPhysisch}</code>. <code>{Seite}</code> bleibt ein Kompatibilitätsalias für die sichtbare Bezeichnung; <code>{SeitenGesamt}</code> ist nur bei einer linearen sichtbaren Zählung belegt.</div>
+      </div>
+    </div>
+    <div class="settings-section layout-settings">
+      <h3>Globale Seitenstandards</h3>
+      <div class="settings-grid layout-grid">
+        <label>Layoutmodus<select id="defaultLayoutMode"><option value="automatic">Automatischer Seitenfluss</option><option value="legacy">Legacy-Preset 1 / 2 / 4</option></select></label>
+        <label>Papierformat
+          <select id="defaultPaperSize">
+            <option>A0</option><option>A1</option><option>A2</option><option>A3</option><option selected>A4</option><option>A5</option><option>A6</option>
+            <option value="Letter">Letter</option><option value="Legal">Legal</option><option value="custom">Benutzerdefiniert</option>
+          </select>
+        </label>
+        <label id="defaultCustomWidthWrap">Breite (mm)<input id="defaultCustomWidth" type="number" min="25" max="2000" step="0.1"></label>
+        <label id="defaultCustomHeightWrap">Höhe (mm)<input id="defaultCustomHeight" type="number" min="25" max="2000" step="0.1"></label>
+        <label>Ausrichtung<select id="defaultOrientation"><option value="portrait">Hochformat</option><option value="landscape">Querformat</option></select></label>
+        <label>Legacy-Preset · Elemente je Seite<select id="defaultItemsPerPage"><option value="1">1</option><option value="2">2</option><option value="4">4</option></select></label>
+        <label>Anordnung<select id="defaultArrangement"><option value="vertical">Unter-/übereinander</option><option value="horizontal">Nebeneinander</option></select></label>
+        <label>Rand (mm)<input id="defaultMargin" type="number" min="0" max="100" step="0.5"></label>
+        <label>Legacy-Abstand (mm)<input id="defaultGap" type="number" min="0" max="100" step="0.5"></label>
+        <label>Horizontaler Objektabstand (mm)<input id="defaultHorizontalGap" type="number" min="0" max="100" step="0.5"></label>
+        <label>Vertikaler Objektabstand (mm)<input id="defaultVerticalGap" type="number" min="0" max="100" step="0.5"></label>
+        <label>Objektabstand oben (mm)<input id="defaultObjectMarginTop" type="number" min="0" max="100" step="0.5"></label>
+        <label>Objektabstand unten (mm)<input id="defaultObjectMarginBottom" type="number" min="0" max="100" step="0.5"></label>
+        <label>Objektabstand links (mm)<input id="defaultObjectMarginLeft" type="number" min="0" max="100" step="0.5"></label>
+        <label>Objektabstand rechts (mm)<input id="defaultObjectMarginRight" type="number" min="0" max="100" step="0.5"></label>
+        <label class="check"><input id="defaultNewPage" type="checkbox"> Jedes Objekt standardmäßig auf neuer Seite</label>
+        <label class="check"><input id="defaultFrameEnabled" type="checkbox"> Rahmen für neue Objekte</label>
+        <label>Rahmendicke (mm)<input id="defaultFrameThickness" type="number" min="0.1" max="5" step="0.05" list="frameThicknessPresets"></label>
+        <label>Rahmenfarbe<div class="color-input-row"><input id="defaultFrameColorPicker" type="color"><input id="defaultFrameColor" type="text" list="frameColorPresets"></div></label>
+      </div>
+    </div>
+    <div class="settings-section typography-settings">
+      <h3>Textobjekt-Typografie</h3>
+      <div class="settings-grid typography-grid">
+        <label>Standardschrift<input id="defaultTextFont" type="text" list="installedFontFamilies" placeholder="Arial"></label>
+        <label>Schriftgröße (pt)<input id="defaultTextFontSize" type="number" min="5" max="40" step="0.5"></label>
+        <label>Stil<select id="defaultTextFontStyle"><option value="normal">Normal</option><option value="bold">Fett</option><option value="italic">Kursiv</option></select></label>
+        <label>Farbe<div class="color-input-row"><input id="defaultTextColorPicker" type="color"><input id="defaultTextColor" type="text" placeholder="#121212"></div></label>
+        <label>Zeilenabstand<input id="defaultTextLineHeight" type="number" min="1" max="2.5" step="0.05"></label>
+        <label>Monospace-Schrift<input id="defaultCodeFont" type="text" list="installedFontFamilies" placeholder="Courier New"></label>
+      </div>
+      <datalist id="installedFontFamilies"></datalist>
+      <div id="fontAvailabilityStatus" class="hint compact">Windows-Schriften werden lokal ermittelt. Die PDF-Ausgabe verwendet ohne eingebettete Schriftdatei kompatible Standardschrift-Fallbacks.</div>
+      <div id="fontPreview" class="font-preview">Aa Bb 0123 · Δ Ω ∫ Σ · E = mc²</div>
+    </div>
+  </section>
+
+  <div id="projectDataModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="projectDataTitle">
+    <div class="modal-card project-data-card">
+      <div class="modal-header">
+        <div><h2 id="projectDataTitle">Deckblatt / Projektdaten</h2><p>Zentrale Projektdaten für Deckblatt und Seitenidentität</p></div>
+        <button id="closeProjectDataBtn" class="btn secondary" type="button">Schließen</button>
+      </div>
+      <div class="project-data-content">
+        <section class="project-data-fields">
+          <div class="project-fields-heading"><h3>Felder und Reihenfolge</h3><span>Checkbox = auf automatischem Deckblatt ausgeben</span></div>
+          <div class="central-document-data">
+            <div class="central-document-heading"><div><h3>Zentrale Dokumentdaten</h3><span>Einmal erfassen – Deckblatt, Namensmaske und Revision lesen sofort denselben Wert.</span></div><label class="check"><input id="classificationEnabled" type="checkbox"> Klassifikationszeile auf Deckblatt</label></div>
+            <div class="central-document-grid">
+              <label>Fachbereich<input id="modalDiscipline" type="text" list="namingDisciplines" placeholder="STR"></label>
+              <label>Dokumenttyp<input id="modalDocumentType" type="text" list="namingDocumentTypes" placeholder="INF"></label>
+              <label>Dokumentnummer<input id="centralDocumentNumberMirror" type="text" aria-label="Zentrale Dokumentnummer" placeholder="002"></label>
+              <label>Projekt-/Leistungsphase<input id="centralPhaseMirror" type="text" list="namingPhases" placeholder="LP4"></label>
+              <label>Revision<input id="centralRevision" type="text" list="namingRevisions" maxlength="2" placeholder="0"></label>
+            </div>
+            <div class="classification-component-options" aria-label="Bestandteile der Klassifikationszeile">
+              <span>Auf Deckblatt zeigen:</span>
+              <label class="check"><input type="checkbox" data-classification-component="discipline"> FB</label>
+              <label class="check"><input type="checkbox" data-classification-component="documentType"> DOC TYP</label>
+              <label class="check"><input type="checkbox" data-classification-component="documentNumber"> DOC #</label>
+              <label class="check"><input type="checkbox" data-classification-component="phase"> LP</label>
+              <label class="check"><input type="checkbox" data-classification-component="revision"> REV</label>
+            </div>
+          </div>
+          <div id="projectFieldList" class="project-field-list">
+            <div class="project-field-row" data-project-key="title"><input class="project-field-enabled" type="checkbox"><label>Berichtstitel<textarea id="modalReportTitle" rows="1" class="project-multiline"></textarea></label><div class="field-order-buttons"><button class="field-up" type="button" title="Nach oben">↑</button><button class="field-down" type="button" title="Nach unten">↓</button></div></div>
+            <div class="project-field-row" data-project-key="projectName"><input class="project-field-enabled" type="checkbox"><label>Projektname / Projektbezeichnung<textarea id="modalProjectName" rows="1" class="project-multiline"></textarea></label><div class="field-order-buttons"><button class="field-up" type="button">↑</button><button class="field-down" type="button">↓</button></div></div>
+            <div class="project-field-row" data-project-key="projectNumber"><input class="project-field-enabled" type="checkbox"><label>Projektnummer<textarea id="modalProjectNumber" rows="1" class="project-multiline"></textarea></label><div class="field-order-buttons"><button class="field-up" type="button">↑</button><button class="field-down" type="button">↓</button></div></div>
+            <div class="project-field-row" data-project-key="constructionObject"><input class="project-field-enabled" type="checkbox"><label>Bauvorhaben / Objekt<textarea id="modalConstructionObject" rows="1" class="project-multiline"></textarea></label><div class="field-order-buttons"><button class="field-up" type="button">↑</button><button class="field-down" type="button">↓</button></div></div>
+            <div class="project-field-row" data-project-key="owner"><input class="project-field-enabled" type="checkbox"><label>Bauherr<textarea id="modalOwner" rows="1" class="project-multiline"></textarea></label><div class="field-order-buttons"><button class="field-up" type="button">↑</button><button class="field-down" type="button">↓</button></div></div>
+            <div class="project-field-row" data-project-key="client"><input class="project-field-enabled" type="checkbox"><label>Auftraggeber<textarea id="modalClient" rows="1" class="project-multiline"></textarea></label><div class="field-order-buttons"><button class="field-up" type="button">↑</button><button class="field-down" type="button">↓</button></div></div>
+            <div class="project-field-row" data-project-key="architect"><input class="project-field-enabled" type="checkbox"><label>Architekt<textarea id="modalArchitect" rows="1" class="project-multiline"></textarea></label><div class="field-order-buttons"><button class="field-up" type="button">↑</button><button class="field-down" type="button">↓</button></div></div>
+            <div class="project-field-row" data-project-key="structuralEngineer"><input class="project-field-enabled" type="checkbox"><label>Statiker / Tragwerksplaner<textarea id="modalStructuralEngineer" rows="1" class="project-multiline"></textarea></label><div class="field-order-buttons"><button class="field-up" type="button">↑</button><button class="field-down" type="button">↓</button></div></div>
+            <div class="project-field-row" data-project-key="author"><input class="project-field-enabled" type="checkbox"><label>Bearbeiter<textarea id="modalAuthor" rows="1" class="project-multiline"></textarea></label><div class="field-order-buttons"><button class="field-up" type="button">↑</button><button class="field-down" type="button">↓</button></div></div>
+            <div class="project-field-row" data-project-key="reviewer"><input class="project-field-enabled" type="checkbox"><label>Prüfingenieur / Prüfer<textarea id="modalReviewer" rows="1" class="project-multiline"></textarea></label><div class="field-order-buttons"><button class="field-up" type="button">↑</button><button class="field-down" type="button">↓</button></div></div>
+            <div class="project-field-row" data-project-key="location"><input class="project-field-enabled" type="checkbox"><label>Standort / Bauort<textarea id="modalLocation" rows="1" class="project-multiline"></textarea></label><div class="field-order-buttons"><button class="field-up" type="button">↑</button><button class="field-down" type="button">↓</button></div></div>
+            <div class="project-field-row" data-project-key="documentNumber"><input class="project-field-enabled" type="checkbox"><label>Berichtsdokumentennummer<textarea id="modalDocumentNumber" rows="1" class="project-multiline"></textarea></label><div class="field-order-buttons"><button class="field-up" type="button">↑</button><button class="field-down" type="button">↓</button></div></div>
+            <div class="project-field-row" data-project-key="phase"><input class="project-field-enabled" type="checkbox"><label>Leistungsphase<textarea id="modalPhase" rows="1" class="project-multiline"></textarea></label><div class="field-order-buttons"><button class="field-up" type="button">↑</button><button class="field-down" type="button">↓</button></div></div>
+            <div class="project-field-row" data-project-key="date"><input class="project-field-enabled" type="checkbox"><label>Datum<textarea id="modalDate" rows="1" class="project-multiline" placeholder="TT.MM.JJJJ"></textarea></label><div class="field-order-buttons"><button class="field-up" type="button">↑</button><button class="field-down" type="button">↓</button></div></div>
+            <div class="project-field-row project-field-textarea" data-project-key="additionalInfo"><input class="project-field-enabled" type="checkbox"><label>Freie Zusatzangaben<textarea id="modalAdditionalInfo" rows="3"></textarea></label><div class="field-order-buttons"><button class="field-up" type="button">↑</button><button class="field-down" type="button">↓</button></div></div>
+          </div>
+          <div class="project-contacts-heading"><h3>Projektbeteiligte / Kontaktdaten</h3><button id="addProjectContactBtn" class="btn small secondary" type="button">＋ Beteiligten hinzufügen</button></div>
+          <div class="project-contacts-wrap"><table id="projectContactsTable" class="project-contacts-table"><thead></thead><tbody></tbody></table></div>
+          <div class="project-data-note compact">Keine Pflichtfelder. Zeilen, Spalten und einzelne Zellen können für die Deckblattausgabe deaktiviert werden, ohne gespeicherte Werte zu löschen.</div>
+        </section>
+        <section class="project-cover-settings">
+          <h3>Deckblatt</h3>
+          <label>Modus
+            <select id="coverMode">
+              <option value="automatic">Automatisch im gbd Design</option>
+              <option value="none">Kein Deckblatt</option>
+              <option value="custom">Eigene PDF-/Word-Datei</option>
+            </select>
+          </label>
+          <div id="customCoverControls" class="custom-cover-controls hidden">
+            <label>Gewählte Datei<input id="coverSourcePath" type="text" readonly placeholder="Noch keine Datei gewählt"></label>
+            <button id="selectCoverBtn" class="btn secondary" type="button">Deckblatt auswählen …</button>
+          </div>
+          <h3 class="cover-image-heading">Sichtbare Deckblattobjekte</h3>
+          <div class="cover-object-grid">
+            <label class="check"><input id="coverObjectLogo" type="checkbox"> Logo</label>
+            <label class="check"><input id="coverObjectProjectFields" type="checkbox"> Titel- und Projektdatenbereich</label>
+            <label class="check"><input id="coverObjectDivider" type="checkbox"> Rote Trennlinie</label>
+            <label class="check"><input id="coverObjectContacts" type="checkbox"> Projektbeteiligte</label>
+            <label class="check"><input id="coverObjectFooterLine" type="checkbox"> Abschlusslinie</label>
+            <label class="check"><input id="coverObjectFooterClaim" type="checkbox"> Claim „constructive thinking“</label>
+            <label class="check"><input id="coverObjectFooterWeb" type="checkbox"> Webadresse im Fußbereich</label>
+          </div>
+          <div class="project-data-note compact">Weitere Einzelobjekte werden direkt an ihrem Inhalt geschaltet: Projektbild/Wasserzeichen, Klassifikationszeile, Büroblock, jedes Projektdatenfeld sowie Zeilen, Spalten und Zellen der Projektbeteiligten.</div>
+          <h3 class="cover-image-heading">Deckblatt-Logo</h3>
+          <label>Gewähltes Logo<input id="coverLogoName" type="text" readonly placeholder="Standardlogo (gbd)"></label>
+          <div class="cover-image-actions"><button id="selectCoverLogoBtn" class="btn secondary" type="button">Logo auswählen/ersetzen …</button><button id="resetCoverLogoBtn" class="btn secondary" type="button">Standardlogo wiederherstellen</button></div>
+          <h3 class="cover-image-heading">Projektbild / Wasserzeichen</h3>
+          <label>Gewähltes Projektbild<input id="projectImageName" type="text" readonly placeholder="Kein Projektbild"></label>
+          <div class="cover-image-actions"><button id="selectProjectImageBtn" class="btn secondary" type="button">Bild auswählen/ersetzen …</button><button id="removeProjectImageBtn" class="btn danger" type="button">Entfernen</button></div>
+          <label class="check"><input id="coverWatermark" type="checkbox"> Als Wasserzeichen/Hintergrund verwenden</label>
+          <label>Deckkraft / Intensität <input id="coverImageOpacity" type="range" min="0.03" max="0.65" step="0.01"><span id="coverImageOpacityValue"></span></label>
+          <label>Skalierung<select id="coverImageScale"><option value="contain">Einpassen</option><option value="fill">Ausfüllen</option><option value="original">Original</option></select></label>
+          <label>Position<select id="coverImagePosition"><option value="center">Mitte</option><option value="top">Oben</option><option value="bottom">Unten</option><option value="left">Links</option><option value="right">Rechts</option><option value="top-left">Oben links</option><option value="top-right">Oben rechts</option><option value="bottom-left">Unten links</option><option value="bottom-right">Unten rechts</option></select></label>
+          <label class="check"><input id="coverImageGrayscale" type="checkbox"> Graustufen</label>
+          <details class="project-config-section" open>
+            <summary>Aufsteller / Büro</summary>
+            <div class="project-config-body">
+              <div class="cover-image-actions"><button id="resetOfficeProfileBtn" class="btn secondary" type="button">Auf gbd GFE GmbH zurücksetzen</button></div>
+              <label>Firmenprofil<select id="officeProfileId"><option value="gbd-gfe-bozen">gbd GFE GmbH – Bozen</option><option value="gbd-holding-dornbirn">gbd Holding ZT GmbH – Dornbirn</option></select></label>
+              <label class="check"><input id="officeUseOverrides" type="checkbox"> Abweichenden Wert für dieses Projekt verwenden</label>
+              <label class="check"><input id="officeCoverBlockEnabled" type="checkbox"> Aufstellerblock auf automatischem Deckblatt anzeigen</label>
+              <label><span><input id="officeFieldName" type="checkbox"> Firmenname anzeigen</span><input id="officeName" type="text"></label>
+              <label><span><input id="officeFieldDescriptor" type="checkbox"> Bezeichnung anzeigen</span><input id="officeDescriptor" type="text"></label>
+              <label><span><input id="officeFieldAddress" type="checkbox"> Adresse anzeigen</span><textarea id="officeAddress" rows="2"></textarea></label>
+              <label><span><input id="officeFieldPhone" type="checkbox"> Telefon anzeigen</span><input id="officePhone" type="text"></label>
+              <label><span><input id="officeFieldEmail" type="checkbox"> E-Mail anzeigen</span><input id="officeEmail" type="text"></label>
+              <label><span><input id="officeFieldWeb" type="checkbox"> Web anzeigen</span><input id="officeWeb" type="text"></label>
+              <label><span><input id="officeFieldCompanyRegister" type="checkbox"> Firmenbuchnummer anzeigen</span><input id="officeCompanyRegister" type="text"></label>
+              <label><span><input id="officeFieldVatId" type="checkbox"> UID anzeigen</span><input id="officeVatId" type="text"></label>
+              <label><span><input id="officeFieldActivity" type="checkbox"> Tätigkeitsbeschreibung anzeigen</span><textarea id="officeActivity" rows="2"></textarea></label>
+              <label class="check"><input id="officeFieldAuthor" type="checkbox"> Bearbeiter aus Projektdaten zusätzlich anzeigen</label>
+              <div class="project-data-note compact">Zentrales Firmenprofil für Deckblatt, Kopf-/Fußzeilen und PDF-Metadaten. Felder sind editierbar, damit spätere gbd-Standorte abweichende Werte verwenden können.</div>
+            </div>
+          </details>
+          <details class="project-config-section" open>
+            <summary>Kopf- und Fußzeile</summary>
+            <div class="project-config-body">
+              <button id="resetHeaderFooterBtn" class="btn secondary" type="button">Auf gbd-Standard zurücksetzen</button>
+              <details class="hf-editor-section"><summary>Kopfzeile</summary><div class="hf-editor-body">
+                <label class="check"><input id="headerEnabledDetailed" type="checkbox"> Kopfzeile aktiv</label>
+                <div class="hf-slot-grid">
+                  <label>Links<input id="headerLeft" type="text" list="hfPlaceholderList"><select id="headerLeftAlign"><option value="left">links</option><option value="center">zentriert</option><option value="right">rechts</option></select></label>
+                  <label>Mitte<input id="headerCenter" type="text" list="hfPlaceholderList"><select id="headerCenterAlign"><option value="left">links</option><option value="center">zentriert</option><option value="right">rechts</option></select></label>
+                  <label>Rechts<input id="headerRight" type="text" list="hfPlaceholderList"><select id="headerRightAlign"><option value="left">links</option><option value="center">zentriert</option><option value="right">rechts</option></select></label>
+                </div>
+                <div class="hf-layout-grid"><label>Schriftgröße (pt)<input id="headerFontSize" type="number" min="5" max="18" step="0.5"></label><label>Textfarbe<input id="headerColor" type="color"></label><label>Randabstand (mm)<input id="headerMarginMm" type="number" min="0" max="40" step="0.5"></label><label class="check"><input id="headerLineEnabled" type="checkbox"> Trennlinie</label><label>Linienfarbe<input id="headerLineColor" type="color"></label><label>Linienstärke (pt)<input id="headerLineThickness" type="number" min="0.1" max="5" step="0.1"></label></div>
+              </div></details>
+              <details class="hf-editor-section" open><summary>Fußzeile</summary><div class="hf-editor-body">
+                <label class="check"><input id="footerEnabledDetailed" type="checkbox"> Fußzeile aktiv</label>
+                <div class="hf-slot-grid">
+                  <label>Links<input id="footerLeft" type="text" list="hfPlaceholderList"><select id="footerLeftAlign"><option value="left">links</option><option value="center">zentriert</option><option value="right">rechts</option></select></label>
+                  <label>Mitte<input id="footerCenter" type="text" list="hfPlaceholderList"><select id="footerCenterAlign"><option value="left">links</option><option value="center">zentriert</option><option value="right">rechts</option></select></label>
+                  <label>Rechts<input id="footerRight" type="text" list="hfPlaceholderList"><select id="footerRightAlign"><option value="left">links</option><option value="center">zentriert</option><option value="right">rechts</option></select></label>
+                </div>
+                <div class="hf-layout-grid"><label>Schriftgröße (pt)<input id="footerFontSize" type="number" min="5" max="18" step="0.5"></label><label>Textfarbe<input id="footerColor" type="color"></label><label>Randabstand (mm)<input id="footerMarginMm" type="number" min="0" max="40" step="0.5"></label><label class="check"><input id="footerLineEnabled" type="checkbox"> Trennlinie</label><label>Linienfarbe<input id="footerLineColor" type="color"></label><label>Linienstärke (pt)<input id="footerLineThickness" type="number" min="0.1" max="5" step="0.1"></label></div>
+              </div></details>
+              <div class="hint compact">Platzhalter und freie Texte sind kombinierbar. {Datum} gibt nur den Datumswert aus, ohne vorangestelltes „Datum“.</div>
+              <datalist id="hfPlaceholderList"><option value="{Projektname}"><option value="{Projektnummer}"><option value="{Berichtsdokumentennummer}"><option value="{Dokumentnummer}"><option value="{Berichtstitel}"><option value="{Dokumentname}"><option value="{Bearbeiter}"><option value="{Datum}"><option value="{Seite}"><option value="{SeitenGesamt}"><option value="{Revision}"><option value="{BüroName}"><option value="{BüroAdresse}"><option value="{BüroTelefon}"><option value="{BüroEmail}"><option value="{BüroWeb}"><option value="{BüroFirmenbuch}"><option value="{BüroUID}"><option value="{Bauherr}"><option value="{BauherrAdresse}"><option value="{BauherrEmail}"><option value="{BauherrTelefon}"><option value="{Auftraggeber}"><option value="{AuftraggeberAdresse}"><option value="{AuftraggeberEmail}"><option value="{AuftraggeberTelefon}"><option value="{Architekt}"><option value="{ArchitektAdresse}"><option value="{Statiker}"><option value="{StatikerAdresse}"><option value="{Prüfingenieur}"></datalist>
+            </div>
+          </details>
+          <h3 class="cover-image-heading">Dokumentnamensmaske</h3>
+          <label class="check"><input id="namingEnabled" type="checkbox"> Namensschema verwenden</label>
+          <label class="check"><input id="namingSyncRevision" type="checkbox"> Revision automatisch synchronisieren</label>
+          <label class="check"><input id="namingApplyReport" type="checkbox"> Für Gesamtbericht/Revisions-PDF verwenden</label>
+          <label class="check"><input id="namingApplySources" type="checkbox"> Optional für Quellen verwenden</label>
+          <div id="namingComponentList" class="naming-component-list">
+            <div class="naming-row" data-naming-key="projectNumber"><input class="naming-enabled" type="checkbox"><span>Projektnummer</span><input class="naming-value" list="namingProjectNumbers"><label class="naming-override-label" title="Standardmäßig zentralen Projektwert verwenden"><input class="naming-override" type="checkbox"> abweichend</label><button class="naming-up">↑</button><button class="naming-down">↓</button></div>
+            <div class="naming-row" data-naming-key="phase"><input class="naming-enabled" type="checkbox"><span>Projektphase</span><input class="naming-value" list="namingPhases"><label class="naming-override-label" title="Standardmäßig zentralen Projekt-/Leistungsphasenwert verwenden"><input class="naming-override" type="checkbox"> abweichend</label><button class="naming-up">↑</button><button class="naming-down">↓</button></div>
+            <div class="naming-row" data-naming-key="discipline"><input class="naming-enabled" type="checkbox"><span>Fachbereich</span><input class="naming-value" list="namingDisciplines"><label class="naming-override-label" title="Standardmäßig zentralen Fachbereich verwenden"><input class="naming-override" type="checkbox"> abweichend</label><button class="naming-up">↑</button><button class="naming-down">↓</button></div>
+            <div class="naming-row" data-naming-key="documentType"><input class="naming-enabled" type="checkbox"><span>Dokumenttyp</span><input class="naming-value" list="namingDocumentTypes"><label class="naming-override-label" title="Standardmäßig zentralen Dokumenttyp verwenden"><input class="naming-override" type="checkbox"> abweichend</label><button class="naming-up">↑</button><button class="naming-down">↓</button></div>
+            <div class="naming-row" data-naming-key="documentNumber"><input class="naming-enabled" type="checkbox"><span>Dokumentnummer</span><input class="naming-value" list="namingDocumentNumbers"><label class="naming-override-label" title="Standardmäßig zentrale Berichtsdokumentennummer verwenden"><input class="naming-override" type="checkbox"> abweichend</label><button class="naming-up">↑</button><button class="naming-down">↓</button></div>
+            <div class="naming-row" data-naming-key="revision"><input class="naming-enabled" type="checkbox"><span>Revision</span><input class="naming-value" list="namingRevisions"><label class="naming-override-label" title="Standardmäßig die aktive zentrale Revision verwenden"><input class="naming-override" type="checkbox"> abweichend</label><button class="naming-up">↑</button><button class="naming-down">↓</button></div>
+            <div class="naming-row" data-naming-key="description"><input class="naming-enabled" type="checkbox"><span>Beschreibung</span><input class="naming-value"><label class="naming-override-label" title="Standardmäßig mit Berichtstitel bzw. bei Quellen mit dem Objekttitel verknüpft"><input class="naming-override" type="checkbox"> abweichend</label><button class="naming-up">↑</button><button class="naming-down">↓</button></div>
+          </div>
+          <datalist id="namingProjectNumbers"></datalist><datalist id="namingPhases"></datalist><datalist id="namingDisciplines"></datalist><datalist id="namingDocumentTypes"></datalist><datalist id="namingDocumentNumbers"></datalist><datalist id="namingRevisions"></datalist>
+          <div class="naming-preview"><span>Vorschau</span><strong id="documentNamePreview"></strong></div>
+          <div class="project-data-note">Leere Felder werden auf dem automatisch erzeugten Deckblatt vollständig ausgelassen. Projektname und Datum werden zugleich als globale Standardwerte der Kopf-/Fußzeile verwendet.</div>
+        </section>
+      </div>
+      <div class="modal-footer"><button id="saveProjectDataBtn" class="btn primary" type="button">Speichern und schließen</button></div>
+    </div>
+  </div>
+
+  <div id="clipboardNameModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="clipboardNameTitle">
+    <div class="modal-card image-insert-card">
+      <div class="modal-header"><div><h2 id="clipboardNameTitle">Bild / Screenshot einfügen</h2><p>Das Originalbild bleibt immer dauerhaft erhalten. Eine Dokumentkonvertierung ist vollständig optional.</p></div></div>
+      <form id="clipboardNameForm">
+        <label>Name<input id="clipboardImageName" type="text" autocomplete="off"></label>
+        <label>Einfügen als<select id="imageInsertMode"><option value="image">Als Bildobjekt belassen (Standard)</option><option value="pdf">Als annotierbares PDF anlegen</option><option value="word">Als Word-Dokument anlegen</option></select></label>
+        <div id="imageDocumentOptions" class="image-document-options hidden">
+          <div class="two-columns"><label>Papierformat<select id="imageDocumentPaper"><option value="fit">An Bild anpassen</option><option>A0</option><option>A1</option><option>A2</option><option>A3</option><option value="A4">A4</option><option>A5</option><option>A6</option><option value="custom">Benutzerdefiniert</option></select></label><label>Ausrichtung<select id="imageDocumentOrientation"><option value="auto">Automatisch</option><option value="portrait">Hochformat</option><option value="landscape">Querformat</option></select></label></div>
+          <div id="imageDocumentCustomSize" class="two-columns hidden"><label>Breite (mm)<input id="imageDocumentWidth" type="number" min="25" max="2000" step="0.1" value="210"></label><label>Höhe (mm)<input id="imageDocumentHeight" type="number" min="25" max="2000" step="0.1" value="297"></label></div>
+          <div class="hint compact">PDF: PNG-basiert und ohne verlustbehaftete Neukomprimierung. DOCX: Originalbild als PNG eingebettet. Die erzeugte Datei liegt dauerhaft unter .Docdesign/generated und wird bei jedem F5 neu eingelesen.</div>
+        </div>
+        <label id="imageInsertDispositionWrap" class="hidden">Im Bericht<select id="imageInsertDisposition"><option value="replace">Bildobjekt durch neues Dokumentobjekt ersetzen</option><option value="additional">Neues Dokumentobjekt zusätzlich einfügen</option></select></label>
+        <div class="modal-footer"><button id="cancelClipboardBtn" class="btn secondary" type="button">Abbrechen</button><button class="btn primary" type="submit">OK</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="revisionModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="revisionModalTitle">
+    <div class="modal-card revision-card">
+      <div class="modal-header"><div><h2 id="revisionModalTitle">Revisionsverwaltung</h2><p>Änderungen prüfen, beschreiben, einfrieren, archivieren und historische Stände anzeigen</p></div><button id="closeRevisionBtn" class="btn secondary">Schließen</button></div>
+      <div class="revision-content">
+        <section><h3>Aktive Revision / Arbeitsstand</h3><div id="revisionModeBanner" class="revision-mode-banner"></div><div class="revision-active-row"><label>Zielrevision<input id="activeRevisionId" type="text" list="namingRevisions" maxlength="2" pattern="0|[A-Z]{1,2}" title="Zulässig: 0, A-Z oder AA-ZZ"></label><label class="grow">Gesamtbeschreibung / Anlass<input id="revisionDescription" type="text" placeholder="Erstausgabe / Anlass der Revision"></label></div><div class="revision-actions"><button id="freezeRevisionBtn" class="btn primary">Revision einfrieren und PDF archivieren</button><button id="thawRevisionBtn" class="btn danger">Revision wieder zur Bearbeitung öffnen</button><button id="detectChangesBtn" class="btn secondary">Änderungen prüfen</button><button id="nextRevisionBtn" class="btn secondary">Nächsten Arbeitsstand anlegen</button><button id="returnWorkspaceBtn" class="btn secondary hidden">Zum bearbeitbaren Arbeitsstand zurückkehren</button></div><div id="revisionReadonlyNote" class="project-data-note hidden">Diese historische Revision ist eingefroren und schreibgeschützt. Änderungen werden ausschließlich im getrennten Arbeitsstand der nächsten Revision vorgenommen.</div><div id="revisionWorkspaceNote" class="project-data-note hidden">Dieser Arbeitsstand ist bearbeitbar. „Änderungen prüfen“ vergleicht ihn gegen die zuletzt eingefrorene historische Revision.</div><div id="revisionPendingSummary" class="revision-pending-summary hidden"></div><div id="revisionRecoveryPanel" class="revision-recovery-panel hidden"><div><strong id="revisionRecoveryTitle">Revisionsspeicher prüfen</strong><span id="revisionRecoveryMessage"></span></div><button id="revisionRecoveryBtn" class="btn small secondary" type="button">Revisionsspeicher prüfen / Recovery</button></div></section>
+        <section><h3>Eingefrorene Revisionen</h3><div id="revisionList" class="revision-list"></div></section>
+        <section><h3>Revisionsprotokoll</h3><div id="revisionEventList" class="revision-event-list"></div></section>
+      </div>
+    </div>
+  </div>
+
+  <div id="changeReviewModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="changeReviewTitle">
+    <div class="modal-card change-review-card">
+      <div class="modal-header"><div><h2 id="changeReviewTitle">Änderungen vor neuer Revision prüfen</h2><p>Keine Änderung wird übernommen, bevor alle Einträge beschrieben und ausdrücklich bestätigt wurden.</p></div><button id="cancelChangeReviewBtn" class="btn secondary" type="button">Abbrechen</button></div>
+      <div class="change-review-content">
+        <div id="changeReviewTarget" class="change-review-target"></div>
+        <label class="change-overall-label">Gesamtbeschreibung / Anlass der neuen Revision<textarea id="changeOverallDescription" rows="2" placeholder="Warum wird diese Revision erstellt?"></textarea></label>
+        <div class="change-review-legend"><span class="change-status new">Neu</span><span class="change-status changed">Geändert</span><span class="change-status removed">Entfallen</span></div>
+        <div id="changeReviewList" class="change-review-list"></div>
+      </div>
+      <div class="modal-footer revision-confirm-footer"><span id="changeReviewValidation">Alle Änderungen benötigen eine Beschreibung oder „nicht erforderlich“.</span><button id="confirmChangeReviewBtn" class="btn primary" type="button">Geprüfte Änderungen übernehmen und Revision anlegen</button></div>
+    </div>
+  </div>
+
+  <div id="helpModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+    <div class="modal-card help-card">
+      <div class="modal-header"><div><h2 id="helpModalTitle">Hilfe / Dokumentation</h2><p>Docdesign Benutzerhandbuch 5.2.0 (unverändert)</p></div><button id="closeHelpBtn" class="btn secondary" type="button">Schließen</button></div>
+      <iframe id="helpFrame" title="Docdesign Benutzerhandbuch" loading="lazy"></iframe>
+    </div>
+  </div>
+
+  <div id="compatibilityModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="compatibilityModalTitle">
+    <div class="modal-card compatibility-card">
+      <div class="modal-header"><div><h2 id="compatibilityModalTitle">Unterstützte Syntax / KI-Kompatibilität</h2><p>Versionsgebundenes Profil für Docdesign 5.3.4</p></div><button id="closeCompatibilityBtn" class="btn secondary" type="button">Schließen</button></div>
+      <div class="compatibility-content">
+        <section><h3>Text <span class="support-status partial">Teilweise</span></h3><p>Klartext und Zeilenumbrüche. Globale Schriftgröße, Stil, Farbe und Zeilenabstand gelten nur, wenn der Inhalt keine ausdrücklichere Formatierung trägt. Unicode außerhalb der PDF-Standardschrift kann im klassischen Textpfad ersetzt werden.</p></section>
+        <section><h3>Markdown <span class="support-status partial">Teilweise</span></h3><p>Überschriften, fett, kursiv, Listen, einfache Tabellen, Blockzitate, Trennlinien, Inline-Code, Codeblöcke sowie HTTP(S)-/mailto-/Ankerlinks. Keine Markdown-Bilder, Fußnoten, Aufgabenlisten oder eingebettete Mathematik. Der bestehende Renderer bleibt unverändert.</p></section>
+        <section><h3>HTML <span class="support-status partial">Teilweise</span></h3><p>Sicher bereinigte Absätze, Überschriften, Listen, Tabellen, Links, Code und lokale PNG/JPEG-Bilder. Erlaubte Bildpfade: <code>assets/…</code>. Keine Scripts, iframes, Formulare, Netzwerkressourcen, SVG, MathML oder aktive Inhalte. Explizite CSS-Angaben werden nicht durch Typografie-Defaults überschrieben.</p></section>
+        <section><h3>LaTeX / TikZ <span id="latexOverallStatus" class="support-status untested">Nicht getestet</span></h3><p>Nur Dokumentinhalt einfügen; Präambel und Pakete verwaltet Docdesign. Lokale TeX-Laufzeit, kein Netzwerk, kein Shell-Escape. Lokale Bilder nur per <code>\includegraphics{assets/datei.png}</code>. Ausgabe bleibt als PDF/Vektor erhalten.</p>
+          <div id="latexEngineStatus" class="compatibility-engine">Lokale Engine noch nicht geprüft.</div>
+          <table class="compatibility-table"><thead><tr><th>Paket</th><th>Status</th><th>Prüfung</th></tr></thead><tbody id="latexPackageStatus"></tbody></table>
+          <div class="compatibility-actions"><button id="testLatexProfileBtn" class="btn secondary" type="button">Laufzeitprofil prüfen</button><button id="copyAiPromptBtn" class="btn accent" type="button">KI-Prompt kopieren</button></div>
+          <div id="compatibilityCopyStatus" class="hint compact"></div>
+        </section>
+        <section><h3>Typische Fehler</h3><p>Fehlende lokale Engine oder Pakete; vollständiges Dokument statt Fragment; gesperrte Befehle wie <code>\usepackage</code>/<code>\input</code>; Bildpfade außerhalb <code>assets/</code>; undefinierte TikZ-Befehle. Compilerdiagnosen werden mit Zeilenhinweis angezeigt.</p></section>
+      </div>
+    </div>
+  </div>
+
+  <main class="workspace">
+    <section class="structure-panel panel">
+      <div class="panel-heading">
+        <div>
+          <h2>Quellen & Berichtsstruktur</h2>
+          <p id="projectPath"></p>
+        </div>
+        <span id="entryCount" class="badge">0</span>
+      </div>
+      <div class="toolbar">
+        <button id="addHeadingBtn" class="btn small">＋ Kapitel</button>
+        <button id="addCommentBtn" class="btn small">＋ Textseite</button>
+        <button id="insertImageFileBtn" class="btn small">Bilddatei einfügen …</button>
+        <button id="pasteImageBtn" class="btn small accent">Aus Zwischenablage einfügen</button>
+        <button id="formatBrushBtn" class="btn small secondary" type="button" title="Darstellungs- und Layouteigenschaften übertragen" disabled>🖌 Eigenschaften übertragen</button>
+        <button id="removeBtn" class="btn small danger" disabled>Aus Bericht entfernen</button>
+        <button id="ignoreBtn" class="btn small" disabled>Ignorieren</button>
+      </div>
+      <div id="formatBrushActiveBar" class="format-brush-active-bar hidden" role="status">
+        <span id="formatBrushActiveText"></span>
+        <button id="formatBrushApplyBtn" class="btn small accent" type="button">Auf Auswahl anwenden</button>
+        <button id="formatBrushUndoBtn" class="btn small secondary" type="button" disabled>Rückgängig</button>
+        <button id="formatBrushCancelBtn" class="btn small ghost" type="button">Abbrechen</button>
+      </div>
+      <div class="source-filterbar">
+        <label>Ansicht
+          <select id="sourceFilter">
+            <option value="all">Alle Quellen & Objekte</option>
+            <option value="included">Im Bericht enthalten</option>
+            <option value="available">Verfügbare, nicht verwendete Quellen</option>
+            <option value="ignored">Ignorierte Quellen</option>
+          </select>
+        </label>
+        <span class="selection-hint">Klick = einzeln · Strg+Klick = hinzufügen/entfernen · Umschalt+Klick = Bereich · Strg+A = alle verschiebbaren · Doppelklick = öffnen/Kapitel klappen · Ziehen = Auswahl verschieben</span>
+      </div>
+      <div id="revisionColorLegend" class="revision-color-legend hidden" aria-label="Legende der Revisionsfarben"></div>
+      <div id="entryList" class="entry-list" aria-label="Berichtsstruktur"></div>
+    </section>
+
+    <div id="splitterLeft" class="workspace-splitter" role="separator" aria-label="Breite von Quellenliste und Eigenschaften ändern" tabindex="0"></div>
+
+    <aside class="inspector-panel panel">
+      <div class="panel-heading"><h2>Eigenschaften</h2></div>
+      <div id="emptyInspector" class="empty-state">Wähle links einen Eintrag aus.</div>
+      <form id="inspector" class="inspector hidden" onsubmit="return false">
+        <div id="sourceInfo" class="source-info"></div>
+        <details id="commentTextWrap" class="inspector-section hidden text-input-primary" data-inspector-section="comment-text" open><summary><span>Text / Code</span></summary><div class="inspector-section-body">
+          <div class="format-switcher" role="group" aria-label="Eingabeformat">
+            <button type="button" data-text-mode="text" title="Einfacher Klartext mit Zeilenumbrüchen">Text</button><button type="button" data-text-mode="markdown" title="Bewusst begrenztes Markdown; Details über KI-Kompatibilität">Markdown</button><button type="button" data-text-mode="html" title="Sicher bereinigtes HTML ohne aktive Inhalte">HTML</button><button type="button" data-text-mode="latex" title="LaTeX-/TikZ-Dokumentinhalt über eine lokale Offline-Engine">LaTeX</button>
+          </div>
+          <select id="entryTextMode" class="visually-hidden" aria-label="Eingabeformat"><option value="text">Text</option><option value="markdown">Markdown</option><option value="html">HTML</option><option value="latex">LaTeX</option></select>
+          <label>Code / Text<textarea id="entryText" rows="14" spellcheck="false" placeholder="Text, Markdown, sicheres HTML oder LaTeX-/TikZ-Inhalt hier einfügen"></textarea></label>
+          <label id="entryTextGbdStyleWrap" class="check"><input id="entryTextGbdStyle" type="checkbox" checked> gbd-Standardstil anwenden</label>
+          <div class="text-input-actions"><button id="updateTextPreviewBtn" class="btn small accent" type="button">Vorschau / Aktualisieren</button><button id="openCompatibilityBtn" class="btn small secondary" type="button">Unterstützte Syntax / KI-Kompatibilität</button></div>
+          <div id="textRenderStatus" class="hint compact">Änderungen werden gespeichert; die Berichtsvorschau wird mit F5 aktualisiert.</div>
+          <pre id="textRenderError" class="text-render-error hidden"></pre>
+          <div class="rich-text-preview-heading">Vorschau</div><div id="entryTextLivePreview" class="rich-text-preview gbd-style"></div><iframe id="entryLatexPreview" class="latex-preview hidden" title="LaTeX-Vorschau"></iframe>
+        </div></details>
+        <div id="entryMoveControls" class="entry-move-controls">
+          <button id="moveEntryUpBtn" class="btn small secondary" type="button" title="Auswahl innerhalb derselben Ebene nach oben verschieben">↑ Nach oben</button>
+          <button id="moveEntryDownBtn" class="btn small secondary" type="button" title="Auswahl innerhalb derselben Ebene nach unten verschieben">↓ Nach unten</button>
+        </div>
+        <button id="replaceSourceBtn" class="btn secondary hidden" type="button">Quelldokument austauschen …</button>
+        <div id="wordDiagnosticControls" class="word-diagnostic-controls hidden">
+          <button id="wordDiagnosticBtn" class="btn secondary" type="button">Word→PDF Diagnose ausführen</button>
+          <button id="openWordSourceBtn" class="btn secondary" type="button">Quelle interaktiv in Word öffnen</button>
+          <button id="openWordLogsBtn" class="btn ghost" type="button">Diagnoseprotokolle öffnen</button>
+        </div>
+        <details class="inspector-section" data-inspector-section="identity" open>
+          <summary><span>Titel & Inhaltsverzeichnis</span></summary>
+          <div class="inspector-section-body">
+            <label id="entryTitleWrap">Titel<input id="entryTitle" type="text"></label>
+            <label id="entryLevelWrap">Gliederungsebene<input id="entryLevel" type="number" min="1" max="10"></label>
+            <label class="check"><input id="entryInclude" type="checkbox"> In Bericht aufnehmen</label>
+            <label id="entryIgnoredWrap" class="check"><input id="entryIgnored" type="checkbox"> Quelle ignorieren/ausblenden</label>
+            <label id="showTitleWrap" class="check"><input id="entryShowTitle" type="checkbox"> <span id="entryShowTitleLabel">Titel im Bericht anzeigen</span></label>
+            <label id="entryTocWrap" class="check"><input id="entryToc" type="checkbox"> Im Inhaltsverzeichnis anzeigen / als Lesezeichen</label>
+            <div id="outlineNumberingGroup" class="outline-numbering-group hidden">
+              <label>Nummerierung<select id="entryNumberingMode"><option value="automatic">Automatisch</option><option value="manual">Manuell</option></select></label>
+              <label>Gliederungsnummer<input id="entryOutlineNumber" type="text" placeholder="z. B. 6, 6.1, A, Anhang A"></label>
+              <div class="cover-image-actions"><button id="continueOutlineNumberingBtn" class="btn small secondary" type="button">Automatisch fortsetzen ab hier</button><button id="resetOutlineNumberingBtn" class="btn small ghost" type="button">Automatik zurücksetzen</button></div>
+              <div id="outlineNumberConflict" class="crop-validation hidden"></div>
+            </div>
+            <div id="entryPageNumberingGroup" class="entry-page-numbering-group hidden">
+              <h4>Sichtbare Seitennummerierung</h4>
+              <label>Einstellung
+                <select id="entryPageNumberingScope">
+                  <option value="inherit">Kapitelvorgabe bzw. globale Vorgabe erben</option>
+                  <option value="global">Explizit globale Vorgabe verwenden</option>
+                  <option value="individual">Individuell</option>
+                </select>
+              </label>
+              <div id="entryPageNumberingIndividualControls" class="page-numbering-options">
+                <div class="two-columns">
+                  <label>Modus<select id="entryPageNumberingMode"><option value="continuous">Fortlaufend</option><option value="chapter">Kapitelweise</option></select></label>
+                  <label>Startwert<input id="entryPageNumberingStart" type="number" min="1" max="999999" step="1"></label>
+                  <label>Präfix<input id="entryPageNumberingPrefix" type="text"></label>
+                  <label>Suffix<input id="entryPageNumberingSuffix" type="text"></label>
+                  <label>Trennzeichen<input id="entryPageNumberingSeparator" type="text" maxlength="12"></label>
+                  <label>Format (optional)<input id="entryPageNumberingFormat" type="text" placeholder="Standardformat"></label>
+                </div>
+                <label id="entryPageNumberingChildrenWrap" class="check"><input id="entryPageNumberingChildren" type="checkbox"> Auf Unterobjekte vererben</label>
+              </div>
+              <div id="entryPageNumberingPreview" class="page-numbering-preview">Vorschau: —</div>
+              <div id="entryPageNumberingHint" class="hint compact">Ohne individuelle Vorgabe gilt die nächste vererbbare Kapitelvorgabe, sonst die globale Einstellung.</div>
+            </div>
+            <div id="entryPageSelectionGroup" class="source-page-selection-group hidden">
+              <h4>Quellseiten</h4>
+              <label>Seitenauswahl
+                <select id="entryPageSelectionMode">
+                  <option value="all">Alle Seiten</option>
+                  <option value="range">Seitenbereich</option>
+                </select>
+              </label>
+              <div id="entrySourcePageCount" class="source-page-count">Gesamtseiten: nach der nächsten Vorschau verfügbar</div>
+              <div id="entryPageRangeControls" class="two-columns hidden">
+                <label>Von Seite<input id="entryPageFrom" type="number" min="1" step="1" inputmode="numeric"></label>
+                <label>Bis Seite<input id="entryPageTo" type="number" min="1" step="1" inputmode="numeric"></label>
+              </div>
+              <div id="entryPageSelectionValidation" class="crop-validation hidden"></div>
+              <div id="entryPageSelectionHint" class="hint compact">Standard: Alle Quellseiten werden verwendet.</div>
+            </div>
+            <div id="sourceBookmarksGroup" class="source-bookmarks-group hidden">
+              <label class="check"><input id="entryImportSourceBookmarks" type="checkbox" checked> Quell-Lesezeichen übernehmen</label>
+              <label id="entrySourceBookmarkDepthWrap">Übernommene Ebenen<select id="entrySourceBookmarkDepth"><option value="0">Alle Ebenen</option><option value="1">Nur Ebene 1</option><option value="2">Bis Ebene 2</option><option value="3">Bis Ebene 3</option><option value="4">Bis Ebene 4</option><option value="5">Bis Ebene 5</option></select></label>
+              <label class="check"><input id="entryShowSourceBookmarksInToc" type="checkbox" checked> Quell-Lesezeichen im Inhaltsverzeichnis anzeigen</label>
+              <div id="entrySourceTocControls" class="source-toc-controls">
+                <label>Ebenen im Inhaltsverzeichnis<select id="entrySourceTocDepth"><option value="0">Alle Ebenen</option><option value="1">Nur Ebene 1</option><option value="2" selected>Bis Ebene 2</option><option value="3">Bis Ebene 3</option><option value="4">Bis Ebene 4</option><option value="5">Bis Ebene 5</option></select></label>
+                <div class="source-toc-actions"><button id="sourceTocEnableAllBtn" class="btn small secondary" type="button">Alle anzeigen</button><button id="sourceTocDisableAllBtn" class="btn small ghost" type="button">Alle ausblenden</button></div>
+                <div id="sourceTocBookmarkCatalog" class="source-toc-bookmark-catalog"><div class="hint compact">Nach der nächsten Vorschau werden die erkannten Quell-Lesezeichen hier einzeln auswählbar.</div></div>
+              </div>
+              <label class="check"><input id="entryImportSourceLinks" type="checkbox" checked> Interne Quell-Links übernehmen</label>
+              <label class="check"><input id="entryImportExternalLinks" type="checkbox" checked> Sichere Web-/E-Mail-Links erhalten</label>
+              <div class="hint compact">Lesezeichen und interne GoTo-Links werden auf die physischen Seiten des Gesamtberichts umgerechnet. Extern bleiben nur HTTP(S)- und mailto-Links erhalten; Datei-, Start-, Remote-GoTo- und JavaScript-Aktionen werden verworfen.</div>
+            </div>
+            <div id="sourceAnnotationsGroup" class="source-bookmarks-group hidden">
+              <label class="check"><input id="entryImportSourceAnnotations" type="checkbox" checked> Quell-Anmerkungen übernehmen</label>
+              <label id="entrySourceAnnotationModeWrap">Verwendung
+                <select id="entrySourceAnnotationMode">
+                  <option value="preserve">Anmerkungen anzeigen und in PDF erhalten</option>
+                  <option value="preview">Nur anzeigen</option>
+                  <option value="none">Nicht übernehmen</option>
+                </select>
+              </label>
+              <div id="sourceAnnotationStatus" class="hint compact">Unterstützt Text/Sticky Note, FreeText/Textbox, Highlight, Underline, StrikeOut, Squiggly, Rechteck, Kreis, Linie/Pfeil, Freihand, Stamp sowie Popup- und Kommentartext. Link-Annotationen bleiben ausschließlich Teil der bestehenden Linklogik.</div>
+            </div>
+            <label id="headingNewPageWrap" class="check hidden"><input id="headingNewPage" type="checkbox"> Neue Seite beginnen</label>
+            <label id="headingKeepWithNextWrap" class="check hidden"><input id="headingKeepWithNext" type="checkbox"> Mit folgendem Element zusammenhalten</label>
+          </div>
+        </details>
+        <details id="objectPrefaceGroup" class="inspector-section hidden" data-inspector-section="object-preface">
+          <summary><span>Vorbemerkung / Hinweis vor diesem Objekt</span></summary>
+          <div class="inspector-section-body">
+            <label class="check"><input id="entryPrefaceEnabled" type="checkbox"> Kommentar im Bericht anzeigen</label>
+            <label>Kurzer Kommentar<textarea id="entryPrefaceText" rows="5" maxlength="4000" placeholder="Optionaler Freitext unmittelbar vor dem Objektinhalt"></textarea></label>
+            <div class="hint compact">Leerer Text belegt keinen Platz. Der Kommentar bleibt Bestandteil dieses Objekts und wird nicht mit dem Eigenschaften-Pinsel übertragen.</div>
+          </div>
+        </details>
+        <details id="pageLayoutGroup" class="inspector-section" data-inspector-section="page-layout" open>
+          <summary><span>Seitenlayout dieses Objekts</span></summary>
+          <div class="inspector-section-body">
+          <details class="inspector-subsection" data-inspector-section="format-position" open>
+          <summary><span>Format & Platzierung</span></summary><div class="inspector-subsection-body">
+          <label>Layoutmodus<select id="entryObjectLayoutMode"><option value="inherit">Berichtsstandard</option><option value="automatic">Automatischer Seitenfluss</option><option value="legacy">Legacy-Preset 1 / 2 / 4</option></select></label>
+          <label>Papierformat
+            <select id="entryPaperSize">
+              <option value="inherit">Berichtsstandard</option>
+              <option>A0</option><option>A1</option><option>A2</option><option>A3</option><option>A4</option><option>A5</option><option>A6</option>
+              <option value="Letter">Letter</option><option value="Legal">Legal</option><option value="custom">Benutzerdefiniert</option><option value="original">Originalformat der Quelle</option>
+            </select>
+          </label>
+          <div id="entryCustomSizeWrap" class="two-columns hidden">
+            <label>Breite (mm)<input id="entryCustomWidth" type="number" min="25" max="2000" step="0.1" placeholder="210"></label>
+            <label>Höhe (mm)<input id="entryCustomHeight" type="number" min="25" max="2000" step="0.1" placeholder="297"></label>
+          </div>
+          <label>Ausrichtung<select id="entryOrientation"><option value="inherit">Berichtsstandard</option><option value="portrait">Hochformat</option><option value="landscape">Querformat</option><option value="original">Wie Quelle</option></select></label>
+          <label>Legacy-Preset · Elemente je Seite<select id="entryItemsPerPage"><option value="inherit">Berichtsstandard</option><option value="1">1</option><option value="2">2</option><option value="4">4</option></select></label>
+          <label>Anordnung<select id="entryArrangement"><option value="inherit">Berichtsstandard</option><option value="vertical">Unter-/übereinander</option><option value="horizontal">Nebeneinander</option></select></label>
+          <label>Seitenbeginn<select id="entryNewPage"><option value="inherit">Berichtsstandard</option><option value="always">Neue Seite erzwingen</option><option value="continue">Auf aktueller Seite fortsetzen</option></select></label>
+          <label>Position<select id="entryPosition"><option value="auto">Automatisch nächster Platz</option><option value="full">Ganze Seite</option><option value="top">Obere Hälfte</option><option value="bottom">Untere Hälfte</option><option value="left">Linke Hälfte</option><option value="right">Rechte Hälfte</option><option value="top-left">Oben links (¼)</option><option value="top-right">Oben rechts (¼)</option><option value="bottom-left">Unten links (¼)</option><option value="bottom-right">Unten rechts (¼)</option></select></label>
+          <label>Einpassung<select id="entryFit"><option value="inherit">Berichtsstandard</option><option value="contain">Proportional einpassen</option><option value="stretch">Fläche ausfüllen</option></select></label>
+          <label>Breite<select id="entryWidthPreset"><option value="inherit">Berichtsstandard</option><option value="100">Seitenbreit</option><option value="75">75 %</option><option value="66">66 %</option><option value="50">50 %</option><option value="33">33 %</option><option value="25">25 %</option><option value="custom">Benutzerdefiniert in %</option><option value="fixed">Feste Breite in mm</option></select></label>
+          <label id="entryWidthPercentWrap">Breite (%)<input id="entryWidthPercent" type="number" min="5" max="100" step="1" placeholder="z. B. 40"></label>
+          <label id="entryWidthMmWrap">Breite (mm)<input id="entryWidthMm" type="number" min="5" max="2000" step="0.5" placeholder="z. B. 90"></label>
+          <label class="check hidden"><input id="entryFullWidth" type="checkbox"> Seitenbreit (Kompatibilität)</label>
+          <label>Höhenmodus<select id="entryHeightMode"><option value="inherit">Berichtsstandard</option><option value="content">Automatisch nach Inhalt</option><option value="remaining">Restliche Seitenhöhe</option><option value="percent">Prozent der nutzbaren Höhe</option><option value="fixed">Feste Höhe in mm</option><option value="auto">Legacy: restliche Höhe</option></select></label>
+          <label>Höhe (%)<input id="entryHeightPercent" type="number" min="5" max="100" step="1" list="heightPresets" placeholder="z. B. 35"><datalist id="heightPresets"><option value="25"><option value="33"><option value="50"><option value="66"><option value="75"><option value="100"></datalist></label>
+          <label>Höhe (mm)<input id="entryHeightMm" type="number" min="5" max="2000" step="0.5" placeholder="z. B. 80"></label>
+          <label>Horizontale Ausrichtung<select id="entryHorizontalAlign"><option value="auto">Automatisch</option><option value="left">Links</option><option value="center">Zentriert</option><option value="right">Rechts</option></select></label>
+          <label>Vertikale Platzierung<select id="entryFlowPlacement"><option value="flow">Automatischer Seitenfluss</option><option value="new-row">Neue Zeile</option><option value="new-page">Neue Seite</option><option value="remaining">Restfläche verwenden</option></select></label>
+          <label id="entryMultiPageModeWrap">Mehrseitiges Dokument<select id="entryMultiPageMode"><option value="individual">Seiten einzeln in den automatischen Seitenfluss übernehmen</option><option value="block">Dokument als zusammenhängenden Seitenblock behandeln</option></select></label>
+          <div id="entryLayoutEstimate" class="hint compact layout-estimate">Geschätzte Größe: – · Platzierung: Vorschau mit F5 aktualisieren</div>
+          <div id="entryOriginalSizeGroup" class="original-size-group hidden">
+            <label>Einfügegröße<select id="entryScaleMode"><option value="inherit">Standard – proportional einpassen</option><option value="original">Originalgröße / unskaliert 1:1</option></select></label>
+            <label id="entryOriginalOverflowWrap" class="hidden">Wenn Original größer ist<select id="entryOriginalOverflow"><option value="expand">Berichtsseite auf Originalformat übernehmen</option><option value="clip">Zielseite beibehalten und Quelle klar beschneiden</option></select></label>
+            <div id="entryOriginalSizeNote" class="hint compact hidden">1:1 bedeutet: keine Skalierung. Kopf-/Fußzeile und Objekttitel werden als Overlay über der Quelle gezeichnet. Bei „Beschneiden“ bleiben Zielpapierformat und physische Quellgröße unverändert.</div>
+          </div>
+          </div></details>
+          <details class="inspector-subsection" data-inspector-section="frame" open>
+          <summary><span>Rahmen</span></summary><div class="inspector-subsection-body">
+          <label class="check"><input id="entryFrameEnabled" type="checkbox"> Rahmen anzeigen</label>
+          <label>Rahmendicke (mm)<input id="entryFrameThickness" type="number" min="0.1" max="5" step="0.05" list="frameThicknessPresets" placeholder="Standard"></label>
+          <label>Rahmenfarbe<div class="color-input-row"><input id="entryFrameColorPicker" type="color"><input id="entryFrameColor" type="text" list="frameColorPresets" placeholder="Standard"></div></label>
+          </div></details>
+          <details id="entryHeaderFooterGroup" class="inspector-subsection object-header-footer-group" data-inspector-section="object-header-footer" open>
+            <summary><span>Kopf- und Fußzeile dieses Objekts</span></summary><div class="inspector-subsection-body">
+            <label>Einstellung
+              <select id="entryHeaderFooterMode">
+                <option value="inherit">Globale Berichtseinstellung verwenden</option>
+                <option value="individual">Individuell</option>
+              </select>
+            </label>
+            <div id="entryHeaderFooterIndividualControls" class="object-header-footer-options">
+              <label class="check"><input id="entryHeaderEnabled" type="checkbox"> Kopfzeile anzeigen</label>
+              <label class="check"><input id="entryFooterEnabled" type="checkbox"> Fußzeile anzeigen</label>
+            </div>
+            <div id="entryHeaderFooterHint" class="hint compact">Kopf- und Fußzeile folgen der globalen Berichtseinstellung.</div>
+            </div>
+          </details>
+          <details class="inspector-subsection long-content-group" data-inspector-section="long-content">
+            <summary><span>Langformat / OneNote</span></summary><div class="inspector-subsection-body">
+            <label>Aufteilung<select id="entryLongContentMode"><option value="off">Aus – als normale Seite behandeln</option><option value="auto">Automatisch nach Blöcken/Weißraum</option><option value="manual">Manuelle Trennstellen</option></select></label>
+            <label>Erkennung<select id="entryLongSensitivity"><option value="conservative">Konservativ – Blöcke stärker zusammenhalten</option><option value="normal">Normal</option><option value="aggressive">Mehr Trennstellen zulassen</option></select></label>
+            <label>Manuelle Trennstellen (% der Quellhöhe)<input id="entryLongBreaks" type="text" placeholder="z. B. 28, 57, 81"></label>
+            <label>Mindestvergrößerung<select id="entryLongMinScale"><option value="0.7">70 %</option><option value="0.8">80 %</option><option value="0.9">90 %</option><option value="1">100 %</option></select></label>
+            <div class="hint compact">Automatik sucht horizontale Weißräume und Blockgrenzen. Manuelle Prozentwerte überschreiben die erkannten Trennstellen. Das Quellobjekt bleibt logisch ein Objekt.</div>
+          </div></details>
+          <datalist id="frameThicknessPresets"><option value="0.25"><option value="0.5"><option value="1.0"><option value="2.0"><option value="5.0"></datalist>
+          <datalist id="frameColorPresets"><option value="#B10508" label="gbd-Rot"><option value="#000000" label="Schwarz"><option value="#FFFFFF" label="Weiß"><option value="#A8A9AB" label="Grau"></datalist>
+          <details id="imageCropGroup" class="inspector-subsection image-crop-group hidden" data-inspector-section="crop">
+            <summary><span>Bildbeschnitt (nicht-destruktiv)</span></summary><div class="inspector-subsection-body">
+            <label>Einheit<select id="entryCropUnit"><option value="percent">Prozent (%)</option><option value="cm">Zentimeter (cm)</option></select></label>
+            <div class="crop-grid"><label>Links<input id="entryCropLeft" type="number" min="0" step="0.1"></label><label>Rechts<input id="entryCropRight" type="number" min="0" step="0.1"></label><label>Oben<input id="entryCropTop" type="number" min="0" step="0.1"></label><label>Unten<input id="entryCropBottom" type="number" min="0" step="0.1"></label></div>
+            <button id="resetCropBtn" class="btn small secondary" type="button">Beschnitt zurücksetzen</button>
+            <div id="cropValidation" class="crop-validation hidden"></div>
+          </div></details>
+          <details class="inspector-subsection" data-inspector-section="spacing-breaks">
+          <summary><span>Ränder, Umbruch & Seiten-Overrides</span></summary><div class="inspector-subsection-body">
+          <div class="two-columns">
+            <label>Rand (mm)<input id="entryMargin" type="number" min="0" max="100" step="0.5" placeholder="Standard"></label>
+            <label>Legacy-Abstand (mm)<input id="entryGap" type="number" min="0" max="100" step="0.5" placeholder="Standard"></label>
+            <label>Objektabstand oben (mm)<input id="entryObjectMarginTop" type="number" min="0" max="100" step="0.5" placeholder="Standard"></label>
+            <label>Objektabstand unten (mm)<input id="entryObjectMarginBottom" type="number" min="0" max="100" step="0.5" placeholder="Standard"></label>
+            <label>Objektabstand links (mm)<input id="entryObjectMarginLeft" type="number" min="0" max="100" step="0.5" placeholder="Standard"></label>
+            <label>Objektabstand rechts (mm)<input id="entryObjectMarginRight" type="number" min="0" max="100" step="0.5" placeholder="Standard"></label>
+            <label>Horizontaler Objektabstand (mm)<input id="entryHorizontalGap" type="number" min="0" max="100" step="0.5" placeholder="Standard"></label>
+            <label>Vertikaler Objektabstand (mm)<input id="entryVerticalGap" type="number" min="0" max="100" step="0.5" placeholder="Standard"></label>
+          </div>
+          <label class="check"><input id="entryPageBreakAfter" type="checkbox"> Seitenumbruch nach diesem Objekt</label>
+          <label>Seitenspezifische Overrides (JSON)
+            <textarea id="entryPageOverrides" rows="6" spellcheck="false" placeholder='{"2":{"paperSize":"A3","orientation":"landscape"},"3":{"paperSize":"custom","customWidthMm":500,"customHeightMm":300,"position":"full"}}'></textarea>
+          </label>
+          <div class="hint compact">Seitennummern beginnen innerhalb des jeweiligen PDF-/Word-Dokuments bei 1. Erlaubt sind A0-A6, Letter, Legal, custom und original sowie alle Layoutfelder dieses Abschnitts.</div>
+          </div></details>
+          </div>
+        </details>
+        <div class="hint">Änderungen werden automatisch in <strong>bericht.yaml</strong> gespeichert.</div>
+      </form>
+    </aside>
+
+    <div id="splitterRight" class="workspace-splitter" role="separator" aria-label="Breite von Eigenschaften und Vorschau ändern" tabindex="0"></div>
+
+    <section class="preview-panel panel">
+      <div class="panel-heading preview-heading">
+        <div>
+          <h2>PDF-Vorschau</h2>
+          <p id="previewMeta">Noch keine Vorschau erzeugt</p>
+        </div>
+        <div class="preview-actions">
+          <div class="ui-zoom-control" aria-label="Skalierung der Bedienoberfläche"><button id="uiZoomOutBtn" class="btn small" type="button" title="Bedienoberfläche verkleinern">−</button><button id="uiZoomBtn" class="btn small" type="button" title="UI-Skalierung wählen">UI 100%</button><button id="uiZoomInBtn" class="btn small" type="button" title="Bedienoberfläche vergrößern">＋</button><select id="uiZoomSelect" aria-label="UI-Skalierung"><option value="90">90%</option><option value="100" selected>100%</option><option value="110">110%</option><option value="125">125%</option><option value="150">150%</option></select></div>
+          <div class="pdf-zoom-control" aria-label="PDF-Vorschau-Zoom"><button id="pdfZoomOutBtn" class="btn small" type="button" title="PDF verkleinern">−</button><button id="pdfZoomBtn" class="btn small" type="button" title="PDF-Zoom">Ganze Seite</button><button id="pdfZoomInBtn" class="btn small" type="button" title="PDF vergrößern">＋</button><select id="pdfZoomSelect" aria-label="PDF-Zoom"><option value="page">Ganze Seite</option><option value="width">Seitenbreite</option><option value="100">100 %</option><option value="50">50 %</option><option value="75">75 %</option><option value="125">125 %</option><option value="150">150 %</option><option value="200">200 %</option></select></div>
+          <select id="previewViewMode" class="preview-mode-select" aria-label="PDF-Ansicht"><option value="continuous-single" selected>Fortlaufend – Einzelseiten</option><option value="continuous-double">Fortlaufend – Doppelseiten</option><option value="paged-double">Seitenweise – Doppelseiten</option><option value="paged-single">Seitenweise – Einzelseite</option></select><label id="previewCoverSoloWrap" class="preview-cover-solo check hidden"><input id="previewCoverSolo" type="checkbox" checked> Deckblatt einzeln</label>
+          <button id="togglePreviewContentsBtn" class="btn small accent">Inhalt</button>
+          <button id="annotationModeBtn" class="btn small" title="Optionalen Annotationseditor öffnen">Annotationen</button>
+          <button id="annotationSelectBtn" class="btn small hidden" title="Annotation auswählen/verschieben">Auswahl</button>
+          <button id="annotationTextBtn" class="btn small hidden" title="Textfeld">Text</button>
+          <button id="annotationNoteBtn" class="btn small hidden" title="Hinweisbox">Hinweis</button>
+          <button id="annotationHighlightBtn" class="btn small hidden" title="Markierung">Markieren</button>
+          <button id="annotationRectBtn" class="btn small hidden" title="Rechteck">Rechteck</button>
+          <button id="annotationArrowBtn" class="btn small hidden" title="Pfeil">Pfeil</button>
+          <button id="annotationFreehandBtn" class="btn small hidden" title="Freihand">Freihand</button>
+          <button id="previewPrevBtn" class="btn small" title="Vorherige Seite">‹</button>
+          <label class="preview-page-control"><input id="previewPageInput" type="number" min="1" value="1"><span id="previewPageTotal">/ 0</span></label>
+          <button id="previewNextBtn" class="btn small" title="Nächste Seite">›</button>
+          <button id="openOutputBtn" class="btn small">Ausgabeordner</button>
+        </div>
+      </div>
+      <div id="previewPlaceholder" class="preview-placeholder">
+        <img class="preview-brand" src="assets/gbd-docs-flat-branding.png" alt="gbd docs">
+        <div class="document-icon">PDF</div>
+        <h3>Echte PDF-Vorschau</h3>
+        <p>„Vorschau aktualisieren“ kompiliert den aktuellen Bericht. Word-Dateien werden über das installierte Microsoft Word konvertiert.</p>
+      </div>
+      <div id="previewBody" class="preview-body hidden">
+        <aside id="previewContents" class="preview-contents">
+          <div class="preview-contents-header"><strong>Inhalt</strong><button id="closePreviewContentsBtn" class="btn small ghost" type="button">×</button></div>
+          <label class="preview-source-bookmarks-toggle"><input id="previewSourceBookmarksVisible" type="checkbox" checked> Quell-Lesezeichen anzeigen</label>
+          <nav id="previewContentsList" class="preview-contents-list" aria-label="PDF-Inhalt"></nav>
+        </aside>
+        <section id="pdfStage" class="pdf-stage hidden" aria-hidden="true">
+          <div id="previewRenderStatus" class="preview-render-status hidden"><strong id="previewRenderTitle"></strong><pre id="previewRenderDetails"></pre><button id="retryPreviewBtn" class="btn small hidden" type="button">Erneut laden</button></div>
+          <div id="pdfContinuous" class="pdf-continuous" aria-label="Fortlaufende PDF-Seiten"></div>
+          <div id="pdfPageSurface" class="pdf-page-surface"><canvas id="pdfCanvas"></canvas><svg id="annotationLayer" class="annotation-layer hidden" xmlns="http://www.w3.org/2000/svg"></svg></div>
+          <div id="annotationEditor" class="annotation-editor hidden">
+            <div class="annotation-editor-title"><strong>Annotation</strong><button id="closeAnnotationEditorBtn" class="btn small ghost" type="button">×</button></div>
+            <label>Text<textarea id="annotationText" rows="3"></textarea></label>
+            <label class="check"><input id="annotationVisible" type="checkbox"> Sichtbar</label>
+            <label class="check"><input id="annotationPrint" type="checkbox"> In finaler PDF drucken</label>
+            <div id="annotationOrphanState" class="annotation-orphan hidden">Zu prüfen / verwaist</div>
+            <button id="deleteAnnotationBtn" class="btn small danger" type="button">Annotation löschen</button>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <div id="formatBrushModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="formatBrushTitle">
+    <div class="modal-card format-brush-card">
+      <div class="modal-header"><div><h2 id="formatBrushTitle">Objekteigenschaften übertragen</h2><p id="formatBrushSourceLabel">Quelle: —</p></div><button id="closeFormatBrushBtn" class="btn secondary" type="button">Schließen</button></div>
+      <div class="format-brush-content">
+        <label class="check format-brush-all"><input id="formatBrushAll" type="checkbox"> Alle kompatiblen Darstellungseigenschaften</label>
+        <div class="format-brush-groups">
+          <label class="check"><input type="checkbox" data-format-brush-group="layout" checked> Layout <small>Papier, Ausrichtung, Einpassung/Originalgröße, Position, Elemente, Höhe, Rand/Abstand, Seitenbeginn/-umbruch</small></label>
+          <label class="check"><input type="checkbox" data-format-brush-group="frame" checked> Rahmen <small>Sichtbarkeit, Dicke und Farbe</small></label>
+          <label class="check"><input type="checkbox" data-format-brush-group="headerFooter" checked> Kopf/Fuß <small>Objektbezogener Override</small></label>
+          <label class="check"><input type="checkbox" data-format-brush-group="titleToc"> Titel/TOC <small>Nur Sichtbarkeit, nie Titeltext oder Dokumentname</small></label>
+          <label class="check"><input type="checkbox" data-format-brush-group="pageNumbering"> Seitennummerierung <small>Sichtbare objektbezogene Overrides</small></label>
+          <label class="check"><input type="checkbox" data-format-brush-group="crop"> Bildbeschnitt <small>Nur zwischen kompatiblen Bildobjekten</small></label>
+        </div>
+        <div class="project-data-note compact">Identität und Inhalt bleiben immer unberührt: keine ObjectId, Quelldatei, Pfade, Titel/Namen, Seiteninhalte, Quellseitenzahl, Lesezeichen, Links oder Annotationen.</div>
+      </div>
+      <div class="modal-footer"><button id="cancelFormatBrushBtn" class="btn secondary" type="button">Abbrechen</button><button id="activateFormatBrushBtn" class="btn primary" type="button">Pinsel aktivieren</button></div>
+    </div>
+  </div>
+
+  <footer class="statusbar">
+    <span id="statusDot" class="status-dot"></span>
+    <span id="statusText">Startet …</span>
+    <span class="status-spacer"></span>
+    <span id="saveState">—</span>
+  </footer>
+
+  <div id="sourceContextMenu" class="source-context-menu hidden" role="menu" aria-label="Quelldatei">
+    <button id="contextOpenSourceBtn" type="button" role="menuitem">Quelldatei öffnen</button>
+    <button id="contextRevealSourceBtn" type="button" role="menuitem">Im Explorer anzeigen</button>
+    <button id="contextRelinkSourceBtn" type="button" role="menuitem">Quelle neu zuordnen …</button>
+    <button id="contextConvertImagePdfBtn" type="button" role="menuitem">In annotierbares PDF umwandeln …</button>
+    <button id="contextConvertImageWordBtn" type="button" role="menuitem">In Word umwandeln …</button>
+  </div>
+
+  <div id="busyOverlay" class="busy-overlay hidden">
+    <div class="busy-card">
+      <div class="spinner"></div>
+      <h3 id="busyTitle">Bericht wird erstellt</h3>
+      <p id="busyMessage">Quellen werden vorbereitet …</p>
+    </div>
+  </div>
+
+  <script src="pdf-lib.min.js"></script>
+  <script src="office_profiles.js"></script>
+  <script src="project_contacts.js"></script>
+  <script src="outline_numbering.js"></script>
+  <script src="rich_text.js"></script>
+  <script src="browser_compiler.js"></script>
+  <script src="bridge.js"></script>
+  <script src="revision_manager.js"></script>
+  <script src="app.js"></script>
+  <script src="onenote_import.js"></script>
+  <script type="module" src="annotation_viewer.mjs"></script>
+</body>
+</html>

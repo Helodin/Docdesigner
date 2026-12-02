@@ -1,0 +1,18 @@
+DOCDESIGN 5.0.3 - NATIVE CORE FREEZE (SOURCE)
+Date: 17 November 2026
+Status: Docdesign 5.0.3 applies only automatic-cover participant and office-block layout fixes plus version metadata; native WinForms/WebView2 host, services, Word cache and bundled PDF.js engine remain retained.
+
+SHA-256:
+8f187330cd6cba15ec46b82c153e706cf247286aeb1c94107439cd85ab4b1296  Docdesign5/Program.cs
+ad1c20e28ae965e629fd6710b7cb491f3eb5b5fb7002616ed82f82ea0132bc51  Docdesign5/MainForm.cs
+61b78d1a939c9c2677c1d4f07d8b1911ad26bf9cd597bf2c8bc4f94530cfc74e  Docdesign5/Models/HostMessage.cs
+3c8063fdc791072f2fef46e073b27b88a2e05643f7d22a84ad191c14097bbf64  Docdesign5/Services/ProjectService.cs
+09179a68c21a6111f9ffa4603f975ca67667ff3cc868e3ca6801516ab060f6cd  Docdesign5/Services/WordConversionService.cs
+6692b60ae582822cc5045f3b80c682d7a7f58166f6c67b4b1f752a4bc1977453  Docdesign5/Services/NativeHostService.cs
+08eb7abde09460e963183583d2c1c7b4f8a8320571c97c35a55c8bd212395479  Docdesign5/ui/bridge.js
+480f5891799911344ea005b320d5997f9ad695a4acc30bb624dc2ded8f5e2a1c  Docdesign5/ui/browser_compiler.js
+6ef151a2dbc4e0f72ea5ebb3acdcd80acffad357c91df7a3b15a873652fd9261  Docdesign5/ui/index.html
+ba127ca52d305610ff6ee157031e8d13a2ce756cbb2f2cbdf48f3a6ac385ec7d  Docdesign5/Docdesign5.csproj
+760aa27dfce004f723452d9dc567a1ae1e9d2180fd9e5574737737b210d3a506  Docdesign5/app.manifest
+
+Changes to startup, host messaging, project I/O, preview streaming, atomic output or Word cache require repeating the core acceptance matrix.

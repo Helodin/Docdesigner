@@ -1,0 +1,18 @@
+DOCDESIGN 5.2.1 - STABLE NATIVE HOST / COMPILER / REVISION DATA CORE CONTROL
+
+Byte-identical to final Docdesign 5.2.0:
+8f187330cd6cba15ec46b82c153e706cf247286aeb1c94107439cd85ab4b1296  Docdesign5/Program.cs
+ad1c20e28ae965e629fd6710b7cb491f3eb5b5fb7002616ed82f82ea0132bc51  Docdesign5/MainForm.cs
+2d10abd2d534b973eadbda3db8de6fbb4a53621f0058ce1586e448d979de1693  Docdesign5/Services/NativeHostService.cs
+ea7c88cb39485048a3d453d0e9532d521aa864b135588ecff1adf106cd48032e  Docdesign5/Services/ProjectService.cs
+60feb08fa585e3cc706e2d1a3de63e739719e8ce5c79afc4e325ec37dbc69f05  Docdesign5/Services/WordConversionService.cs
+e496ce835276be34bf062e0d780ffd7532c4b7580f23837c0b2a7b5cfa794019  Docdesign5/Services/ImageDocumentService.cs
+5ce73d685d9f519bb431f5d5f3effebd461e9d45ec00f270e6904b3827d51168  Docdesign5/ui/browser_compiler.js
+cac290a9b9c2e329e157efe8e1a0679de63d3f9526116ab2036d68b518faf4b2  Docdesign5/ui/revision_manager.js
+343b4166b06716a55a8f87175b83223cb1a9ab701eb8a96b2577509d47fbaf4a  Docdesign5/ui/pdf.min.mjs
+dbcae78a691b3c501508f74b774c6066a57a14a76cefdc9e25ad86b651bb75d5  Docdesign5/ui/pdf.worker.min.mjs
+0f9a5cad07941f0826586c94e089d89b918c46e5c17cf2d5a3c6f666e3bc694f  Docdesign5/ui/pdf-lib.min.js
+a3eba0da4943bbf783c7e45789b89d534288277d860cea62d2ea73ee2cb99f6c  Docdesign5/ui/source_navigation.mjs
+
+Intentional 5.2.1 functional change: Docdesign5/ui/annotation_viewer.mjs only.
+Version/docs/tests/build metadata changed only for release identification and acceptance.

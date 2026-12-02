@@ -1,0 +1,22 @@
+'use strict';
+const fs=require('fs'),path=require('path'),vm=require('vm');const root=path.resolve(__dirname,'..');
+global.window=global;global.__DOCDESIGN_TEST__=true;global.PDFLib=require(path.join(root,'Docdesign5/ui/pdf-lib.min.js'));
+global.localStorage={getItem:key=>key==='docdesign.imageInsertMode.v1'?'image':null,setItem:()=>{}};global.sessionStorage={getItem:()=>null,setItem:()=>{}};global.document={getElementById:()=>null};
+global.DocdesignOfficeProfiles={'gbd-gfe-bozen':{}};global.DocdesignResolveOfficeProfile=()=>({});
+for(const file of ['project_contacts.js','app.js'])vm.runInThisContext(fs.readFileSync(path.join(root,'Docdesign5/ui',file),'utf8'),{filename:file});
+(async()=>{
+ const hooks=window.Docdesign510TestHooks,png=fs.readFileSync(path.join(root,'Docdesign5/ui/assets/docdesign-icon-1024.png'));let output;
+ window.statik={imageInfo:async()=>({width:1024,height:1024,dpiX:96,dpiY:96}),imagePngBytes:async()=>new Uint8Array(png),writeGeneratedAsset:async(bytes,filename,kind)=>{output=new Uint8Array(bytes);return{success:true,sourcePath:`.Docdesign/generated/pdf/${filename}`,title:path.parse(filename).name,fileType:kind,managedProjectAsset:true}}};
+ const fit=hooks.resolvedImageDocumentSize({paper:'fit',orientation:'auto'},{width:1024,height:1024,dpiX:96,dpiY:96});if(Math.abs(fit.widthMm-270.933)>0.02||fit.marginMm!==0)throw new Error(`Fit-image size wrong: ${JSON.stringify(fit)}`);
+ const landscape=hooks.resolvedImageDocumentSize({paper:'A4',orientation:'landscape'},{width:400,height:800,dpiX:96,dpiY:96});if(landscape.widthMm!==297||landscape.heightMm!==210)throw new Error('Manual landscape was not honored');
+ const result=await hooks.createImageDocument({sourcePath:'.Docdesign/assets/source.png'},{name:'Screenshot Nachweis',mode:'pdf',paper:'A4',orientation:'auto',width:210,height:297});
+ if(result.sourcePath!=='.Docdesign/generated/pdf/Screenshot Nachweis.pdf')throw new Error('Generated PDF was not kept in the persistent project area');
+ const pdf=await PDFLib.PDFDocument.load(output),page=pdf.getPage(0),size=page.getSize();if(pdf.getPageCount()!==1||Math.abs(size.width-595.276)>1||Math.abs(size.height-841.89)>1)throw new Error(`Unexpected generated PDF page: ${JSON.stringify(size)}`);
+ const config={project:{},projectContacts:{rows:[],columns:{}},documentNaming:{components:{}},revision:{},cover:{},headerFooter:{header:{enabled:true},footer:{enabled:true}},layoutDefaults:{},output:{},entries:[{id:'image',type:'file',fileType:'png',sourcePath:'.Docdesign/assets/source.png'}]};hooks.setConfig(config);hooks.ensureConfigShape();
+ if(config.entries[0].fileType!=='png'||config.entries[0].sourcePath!=='.Docdesign/assets/source.png')throw new Error('Existing image object was automatically converted');
+ const html=fs.readFileSync(path.join(root,'Docdesign5/ui/index.html'),'utf8'),host=fs.readFileSync(path.join(root,'Docdesign5/Services/ImageDocumentService.cs'),'utf8');
+ for(const marker of ['Als Bildobjekt belassen (Standard)','Als annotierbares PDF anlegen','Als Word-Dokument anlegen','In annotierbares PDF umwandeln','In Word umwandeln'])if(!html.includes(marker))throw new Error(`UI marker missing: ${marker}`);
+ for(const marker of ['.Docdesign/generated/pdf','.Docdesign/generated/word','word/media/image1.png','CompressionLevel.NoCompression'])if(!host.includes(marker))throw new Error(`Persistent/lossless Word/PDF contract missing: ${marker}`);
+ const outDir=path.join(root,'test-output','image-document-workflow');fs.mkdirSync(outDir,{recursive:true});fs.writeFileSync(path.join(outDir,'generated-annotatable.pdf'),Buffer.from(output));
+ console.log(JSON.stringify({ok:true,defaultMode:'image',optionalModes:['pdf','word'],fitImageMm:fit,pdfPagePt:size,persistentPath:result.sourcePath,originalImageUnchanged:true,output:path.join(outDir,'generated-annotatable.pdf')},null,2));
+})().catch(e=>{console.error(e.stack||e);process.exit(1)});

@@ -1,0 +1,26 @@
+DOCDESIGN 5.1.2 - STABLE NATIVE / PDF VIEWER CORE CONTROL
+
+Byte-identical to packaged Docdesign 5.1.1:
+8f187330cd6cba15ec46b82c153e706cf247286aeb1c94107439cd85ab4b1296  Docdesign5/Program.cs
+ad1c20e28ae965e629fd6710b7cb491f3eb5b5fb7002616ed82f82ea0132bc51  Docdesign5/MainForm.cs
+2d10abd2d534b973eadbda3db8de6fbb4a53621f0058ce1586e448d979de1693  Docdesign5/Services/NativeHostService.cs
+ea7c88cb39485048a3d453d0e9532d521aa864b135588ecff1adf106cd48032e  Docdesign5/Services/ProjectService.cs
+60feb08fa585e3cc706e2d1a3de63e739719e8ce5c79afc4e325ec37dbc69f05  Docdesign5/Services/WordConversionService.cs
+e496ce835276be34bf062e0d780ffd7532c4b7580f23837c0b2a7b5cfa794019  Docdesign5/Services/ImageDocumentService.cs
+2519b57fe4f31cd73e39f877b81cd88ef7f1fd01ad1eeb6d754a58d105507555  Docdesign5/ui/annotation_viewer.mjs
+343b4166b06716a55a8f87175b83223cb1a9ab701eb8a96b2577509d47fbaf4a  Docdesign5/ui/pdf.min.mjs
+dbcae78a691b3c501508f74b774c6066a57a14a76cefdc9e25ad86b651bb75d5  Docdesign5/ui/pdf.worker.min.mjs
+0f9a5cad07941f0826586c94e089d89b918c46e5c17cf2d5a3c6f666e3bc694f  Docdesign5/ui/pdf-lib.min.js
+a3eba0da4943bbf783c7e45789b89d534288277d860cea62d2ea73ee2cb99f6c  Docdesign5/ui/source_navigation.mjs
+
+Intentionally scoped 5.1.2 changes:
+- app.js/index.html/styles.css: global and per-entry settings, inheritance and compiled-label preview.
+- browser_compiler.js: visible-label model, TOC text labels and distinct physical/visible placeholders.
+- bridge.js/Docdesign5.csproj/build scripts: version only.
+- tests/docs: 5.1.2 acceptance and release documentation.
+e613a71ffbd836ddfebd2bd9273f449aec45c22da841c665367dc8bfcaca1603  Docdesign5/ui/app.js
+3fb811ea8eb2c03348e0e7903abcbb869a8c5c41249adbca5cddcfd1a872f888  Docdesign5/ui/browser_compiler.js
+104b2fddd56110ae77a0f82edc1e49d75360b440254bc9b68b2942dd40548271  Docdesign5/ui/styles.css
+57c9fa22d754fa256ecc6909a92631cab4ab228df82f6ef58cae9263c5d98ff7  Docdesign5/ui/index.html
+be0d7e8f16038b5acebc9ee5c6fdf650d44ba96272c20450aae11bf4ba76dba5  Docdesign5/ui/bridge.js
+6bcaec70cef992d519ac40716236f5f9c64c504ca2153ebdb2e521e00ec5be99  Docdesign5/Docdesign5.csproj

@@ -1,0 +1,28 @@
+name: Build Docdesign 5 Windows Portable
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'Docdesign5/**'
+      - 'build/**'
+      - 'global.json'
+      - 'Build_Docdesign.cmd'
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.404'
+      - name: Restore
+        run: dotnet restore .\Docdesign5\Docdesign5.csproj --runtime win-x64
+      - name: Publish self-contained win-x64
+        run: dotnet publish .\Docdesign5\Docdesign5.csproj -c Release -r win-x64 --self-contained true --no-restore -p:PublishSingleFile=false -p:DebugType=None -p:DebugSymbols=false -o .\publish\win-x64
+      - name: Verify architecture and package
+        shell: powershell
+        run: .\build\Verify-And-Package.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Docdesign_5.1.2_Windows_Portable_win-x64_net10.0.404
+          path: .\artifacts\Docdesign_5.1.2_Windows_Portable_win-x64_net10.0.404.zip

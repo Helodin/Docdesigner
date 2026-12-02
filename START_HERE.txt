@@ -1,0 +1,40 @@
+DOCDESIGN 5 - NATIVE WINDOWS SOURCE BUILDKIT
+============================================
+
+STATUS:
+Die .NET-10/WebView2-Quellmigration und Buildskripte für SDK 10.0.404 sind enthalten.
+In dieser Linux-Umgebung konnte keine Windows-EXE erzeugt werden, weil kein
+.NET SDK/Compiler vorhanden ist und die offiziellen Downloads durch HTTP 403
+blockiert wurden. Dieses Paket ist deshalb bewusst kein angeblich fertiges
+Windows-Portable-Paket.
+
+WINDOWS-BUILD (EINFACHSTER WEG):
+1. Repository/ZIP auf einem Windows-10/11-x64-PC vollständig entpacken.
+2. Prüfen, dass .NET SDK 10.0.404 x64 unter C:\Program Files\dotnet\sdk\10.0.404 installiert ist. Visual Studio/VS Code wird nicht benötigt.
+3. Build_Docdesign.cmd im Hauptordner doppelklicken.
+4. Das Skript prüft die Voraussetzungen, stellt NuGet-Pakete wieder her und veröffentlicht self-contained für win-x64.
+5. Ergebnis direkt neben dem Buildskript: Fertig_Docdesign_5.3.4\Docdesign.exe
+
+ALTERNATIVER ENTWICKLER-WORKFLOW:
+1. build\Build_Windows_SelfContained.cmd ausführen.
+2. build\Verify-And-Package.ps1 ausführen.
+3. Ergebnis: artifacts\Docdesign_5.3.4_Windows_Portable_win-x64_net10.0.404.zip
+
+ARCHITEKTUR:
+- .NET 10 WinForms (SDK 10.0.404)
+- eingebettetes WebView2
+- direkte WebMessage-Kommunikation
+- kein PowerShell-Backend
+- kein localhost/127.0.0.1
+- kein zufälliger Port
+- kein separat gestartetes Edge
+- self-contained win-x64
+- asInvoker / keine Administratorrechte
+
+DOKUMENTE:
+- README.md
+- ARCHITECTURE.md
+- FEATURE_MATRIX.md
+- TEST_REPORT.md
+- BUILD_STATUS.md
+- CORE_FREEZE_SHA256.txt

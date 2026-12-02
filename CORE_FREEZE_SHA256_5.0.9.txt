@@ -1,0 +1,26 @@
+DOCDESIGN 5.0.9 - NATIVE HOST / VIEWER CORE CONTROL
+Date: 17 November 2026
+Basis: published Docdesign 5.0.8 BuildKit
+
+Stable core and intentionally scoped 5.0.9 files:
+8f187330cd6cba15ec46b82c153e706cf247286aeb1c94107439cd85ab4b1296  Docdesign5/Program.cs
+ad1c20e28ae965e629fd6710b7cb491f3eb5b5fb7002616ed82f82ea0132bc51  Docdesign5/MainForm.cs
+ea7c88cb39485048a3d453d0e9532d521aa864b135588ecff1adf106cd48032e  Docdesign5/Services/ProjectService.cs
+a189ffe73f3890129149cad626ed39abb85302b926f8d91af138b23fd6979c4d  Docdesign5/Services/NativeHostService.cs
+60feb08fa585e3cc706e2d1a3de63e739719e8ce5c79afc4e325ec37dbc69f05  Docdesign5/Services/WordConversionService.cs
+343b4166b06716a55a8f87175b83223cb1a9ab701eb8a96b2577509d47fbaf4a  Docdesign5/ui/pdf.min.mjs
+dbcae78a691b3c501508f74b774c6066a57a14a76cefdc9e25ad86b651bb75d5  Docdesign5/ui/pdf.worker.min.mjs
+2519b57fe4f31cd73e39f877b81cd88ef7f1fd01ad1eeb6d754a58d105507555  Docdesign5/ui/annotation_viewer.mjs
+0f9a5cad07941f0826586c94e089d89b918c46e5c17cf2d5a3c6f666e3bc694f  Docdesign5/ui/pdf-lib.min.js
+a3eba0da4943bbf783c7e45789b89d534288277d860cea62d2ea73ee2cb99f6c  Docdesign5/ui/source_navigation.mjs
+0cf1a532098c691c130014aa3909078ee611cd5f9d3af504d49f792644023a29  Docdesign5/ui/browser_compiler.js
+760aa27dfce004f723452d9dc567a1ae1e9d2180fd9e5574737737b210d3a506  Docdesign5/app.manifest
+3c75b4124ec215159b531b19a6d2354891a6602bad2a6b32e19f832dacf0bcea  Docdesign5/ui/app.js
+a835152da1585fda146e2178716f2214d362a597f7ed8b2c6c3ae2b1b63fef95  Docdesign5/ui/index.html
+19d482c71a88aafd001ab303f403b849622b64315523d05b8d73f0b5b961c7b7  Docdesign5/ui/styles.css
+8f84515ad51ba0326702abe8d91e1652dee585588a019183a4105ea13136e9ae  Docdesign5/ui/bridge.js
+8297b9a3d9829116f57f65523f5371735253092ffe9a48c999b98ab3bb06474c  Docdesign5/ui/project_contacts.js
+1c55f032e87943480f1f33320eb721c31e9dfd8c4e3c60ad263fa27afcf0526f  Docdesign5/Docdesign5.csproj
+
+Byte-identical to 5.0.8: Program, MainForm, ProjectService, NativeHostService, WordConversionService, PDF.js/worker, annotation viewer, pdf-lib, source-navigation parser, browser compiler, project contacts and app manifest.
+Changed for 5.0.9 behavior only: app.js, index.html and styles.css restore hierarchical drag-and-drop. bridge.js and Docdesign5.csproj contain version-only changes.

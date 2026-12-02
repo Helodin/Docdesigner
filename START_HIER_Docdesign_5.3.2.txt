@@ -1,0 +1,20 @@
+DOCDESIGN 5.3.2 – BUILD UND START
+=================================
+
+1. ZIP vollständig in einen neuen Ordner entpacken.
+2. Build_Docdesign.cmd im BuildKit-Hauptordner starten.
+3. Ergebnis:
+
+   Fertig_Docdesign_5.3.2\
+   ├── Docdesign.exe
+   ├── ui\
+   └── Laufzeitdateien
+
+4. Start:
+
+   Fertig_Docdesign_5.3.2\Docdesign.exe
+
+WICHTIG:
+- Den gesamten Ordner Fertig_Docdesign_5.3.2 zusammenhalten bzw. kopieren.
+- Nicht nur Docdesign.exe einzeln herauskopieren.
+- Das gebündelte Benutzerhandbuch 5.2.0 bleibt unverändert.
